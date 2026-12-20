@@ -279,7 +279,7 @@ window.PORTFOLIO_DATA = {
         category: "Small Projects Group",
         year: "2026",
         image: "assets/logos/logo-radon.png",
-        bgImage: "assets/logos/bg-radon.jpg?v=2",
+        bgImage: "assets/logos/bg-radon.jpg?v=3",
         width: 222,
         height: 244,
         alt: "Radon minimalist white geometric monogram logo",
