@@ -1,15 +1,131 @@
 /**
  * Portfolio Application Logic
- * Renders all sections from window.PORTFOLIO_DATA and handles
- * filtering, lightbox viewing, video screening room, mobile menu,
- * scroll reveals, and optional reduced-motion-safe hero parallax.
+ * Renders all sections from window.PORTFOLIO_DATA + window.PORTFOLIO_I18N
+ * and handles EN / 繁體中文 (Taiwan) switching, filtering, lightbox viewing,
+ * video screening room, mobile menu, scroll reveals, and reduced-motion-safe parallax.
  */
 
 (function () {
   "use strict";
 
-  const data = window.PORTFOLIO_DATA;
-  if (!data) return;
+  const rawData = window.PORTFOLIO_DATA;
+  if (!rawData) return;
+
+  const i18n = window.PORTFOLIO_I18N || {};
+  const LANG_STORAGE_KEY = "portfolio_lang";
+
+  function readSavedLang() {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "en" || saved === "zh-TW") return saved;
+    } catch (_) {
+      // Ignore storage errors in private browsing
+    }
+    return "en";
+  }
+
+  let currentLang = readSavedLang();
+
+  function getUi() {
+    const fallback = {
+      htmlLang: "en",
+      nav: {
+        home: "Home",
+        work: "Work",
+        about: "About",
+        film: "Film",
+        contact: "Contact",
+        menu: "Menu",
+        close: "Close",
+      },
+      preloader: {
+        loading: "Loading visual archive",
+        downloading: "Downloading assets",
+        ready: "Ready",
+      },
+      hero: { scroll: "Scroll" },
+      design: {
+        viewProject: "View Project",
+        workSingular: "Work",
+        workPlural: "Works",
+      },
+      shotWith: "Shot With",
+      modal: {
+        close: "Close ✕",
+        closePlain: "Close",
+        prev: "← Previous",
+        next: "Next →",
+        filmScreening: "Film Screening",
+      },
+      footer: { backToTop: "Back to top ↑" },
+    };
+    if (i18n.ui && i18n.ui[currentLang]) return i18n.ui[currentLang];
+    if (i18n.ui && i18n.ui.en) return i18n.ui.en;
+    return fallback;
+  }
+
+  function getLocalizedData() {
+    const loc = currentLang !== "en" ? i18n[currentLang] : null;
+    if (!loc) return rawData;
+
+    const mergeById = (items, overrides) =>
+      (items || []).map((item) =>
+        overrides && overrides[item.id] ? Object.assign({}, item, overrides[item.id]) : item
+      );
+
+    return {
+      site: Object.assign({}, rawData.site, loc.site || {}),
+      hero: Object.assign({}, rawData.hero, loc.hero || {}),
+      graphicDesign: Object.assign({}, rawData.graphicDesign, loc.graphicDesign || {}, {
+        projects: mergeById(
+          rawData.graphicDesign.projects,
+          loc.graphicDesign && loc.graphicDesign.projects
+        ),
+      }),
+      cocards: rawData.cocards
+        ? Object.assign({}, rawData.cocards, loc.cocards || {}, {
+            projects: mergeById(
+              rawData.cocards.projects,
+              loc.cocards && loc.cocards.projects
+            ),
+          })
+        : null,
+      logos: rawData.logos
+        ? Object.assign({}, rawData.logos, loc.logos || {}, {
+            projects: mergeById(
+              rawData.logos.projects,
+              loc.logos && loc.logos.projects
+            ),
+          })
+        : null,
+      bannersFlyers: rawData.bannersFlyers
+        ? Object.assign({}, rawData.bannersFlyers, loc.bannersFlyers || {})
+        : null,
+      eventIdentity: rawData.eventIdentity
+        ? Object.assign({}, rawData.eventIdentity, loc.eventIdentity || {}, {
+            plates: (rawData.eventIdentity.plates || []).map((plate, idx) =>
+              loc.eventIdentity &&
+              Array.isArray(loc.eventIdentity.plates) &&
+              loc.eventIdentity.plates[idx]
+                ? Object.assign({}, plate, loc.eventIdentity.plates[idx])
+                : plate
+            ),
+          })
+        : null,
+      photography: rawData.photography
+        ? Object.assign({}, rawData.photography, loc.photography || {})
+        : null,
+      eventPhotography: rawData.eventPhotography
+        ? Object.assign({}, rawData.eventPhotography, loc.eventPhotography || {})
+        : null,
+      film: Object.assign({}, rawData.film, loc.film || {}, {
+        projects: mergeById(rawData.film.projects, loc.film && loc.film.projects),
+      }),
+      contact: Object.assign({}, rawData.contact, loc.contact || {}),
+    };
+  }
+
+  let data = getLocalizedData();
 
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -41,6 +157,35 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function lookupPath(obj, path) {
+    return path.split(".").reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : null), obj);
+  }
+
+  function applyUiTranslations() {
+    const ui = getUi();
+    document.documentElement.lang = ui.htmlLang || "en";
+
+    $$("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (!key) return;
+      const val = lookupPath(ui, key);
+      if (typeof val === "string") {
+        el.textContent = val;
+      }
+    });
+
+    $$(".lang-btn[data-lang]").forEach((btn) => {
+      const isCurrent = btn.getAttribute("data-lang") === currentLang;
+      btn.classList.toggle("is-active", isCurrent);
+      btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+    });
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && data.site && data.site.description) {
+      metaDesc.setAttribute("content", data.site.description);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -169,15 +314,12 @@
       const absDelta = Math.abs(delta);
       const isFocused = idx === focusedIdx && absDelta < 0.48;
 
-      // Focused item sits large & front-and-center (on right on desktop);
-      // Unfocused items scale down, angle in 3D, and drift behind the left text or right edge
       const scale = Math.max(0.58, 1.08 - absDelta * 0.24);
       const translateX = delta * spacingX - (delta < 0 ? Math.min(absDelta * 26, 70) : 0);
       const translateZ = -absDelta * (mobile ? 130 : 210);
       const rotateY = reduced ? 0 : Math.max(-44, Math.min(44, -delta * 28));
-      const translateY = -50; // vertical centering via %
+      const translateY = -50;
 
-      // Keep background covers behind the left text clearly visible (0.28–0.58)
       let opacity;
       if (absDelta < 0.35) {
         opacity = 1;
@@ -194,7 +336,6 @@
       el.classList.toggle("is-focused", isFocused);
     });
 
-    // Sync per-picture sidebar title & description 1:1 with scroll speed (fixed in place, fade only)
     const captionStack = $("#design-caption-stack");
     if (captionStack) {
       const slides = Array.from(captionStack.querySelectorAll(".design-caption-slide"));
@@ -255,19 +396,21 @@
     updateCoverflowTransforms(progress * (count - 1));
   }
 
-  function renderDesignGallery() {
+  function renderDesignGallery(preserveIndex) {
     const gallery = $("#design-gallery");
     const countEl = $("#design-count");
     if (!gallery) return;
 
+    const ui = getUi();
     const projects = getFilteredProjects();
-    mobileActiveIndex = 0;
+    if (!preserveIndex) mobileActiveIndex = 0;
+    else mobileActiveIndex = Math.min(mobileActiveIndex, Math.max(projects.length - 1, 0));
     updateDesignSectionHeight(projects.length);
 
     if (countEl) {
       const padded = String(projects.length).padStart(2, "0");
       countEl.textContent = `${padded} ${
-        projects.length === 1 ? "Work" : "Works"
+        projects.length === 1 ? ui.design.workSingular : ui.design.workPlural
       }`;
     }
 
@@ -280,7 +423,7 @@
               class="design-trigger"
               data-project-id="${escapeHtml(project.id)}"
               data-index="${idx}"
-              aria-label="Focus or open project details for ${escapeHtml(project.title)}"
+              aria-label="${escapeHtml(project.title)}"
             >
               <div class="design-frame">
                 <img
@@ -292,7 +435,7 @@
                   decoding="async"
                 />
                 <div class="design-hover-bar" aria-hidden="true">
-                  <span>View Project</span>
+                  <span>${escapeHtml(ui.design.viewProject)}</span>
                   <span>→</span>
                 </div>
               </div>
@@ -331,7 +474,7 @@
     syncCoverflowWithScroll();
   }
 
-  function renderDesignSection() {
+  function renderDesignSection(preserveIndex) {
     const eyebrow = $("#design-eyebrow");
     const heading = $("#design-heading");
     const intro = $("#design-intro");
@@ -343,7 +486,7 @@
     if (subnote) subnote.textContent = data.graphicDesign.scopeNote;
 
     renderDesignFilters();
-    renderDesignGallery();
+    renderDesignGallery(preserveIndex);
   }
 
   /* ------------------------------------------------------------------------
@@ -387,7 +530,6 @@
     const u = Math.min(Math.max(unitPos, 0), totalUnits);
     cocardUnitProgress = u;
 
-    // Derive continuous cardProgress (holds steady at idx while flipping, glides idx -> idx+1 during swap)
     let cardProgress = count - 1;
     for (let i = 0; i < count; i++) {
       const start = i * COCARD_STRIDE;
@@ -415,7 +557,6 @@
       const absDelta = Math.abs(delta);
       const isFocused = idx === focusedIdx && absDelta < 0.48;
 
-      // Mirrored travel: completed cards (delta < 0) drift RIGHT behind text; upcoming cards (delta > 0) enter from LEFT
       const scale = Math.max(0.62, 1.04 - absDelta * 0.24);
       const translateX = -delta * spacingX + (delta < 0 ? Math.min(absDelta * 24, 65) : 0);
       const translateZ = -absDelta * (mobile ? 130 : 210);
@@ -436,7 +577,6 @@
       el.style.zIndex = String(Math.round(50 - absDelta * 10));
       el.classList.toggle("is-focused", isFocused);
 
-      // Front -> Back 180deg Y-axis rotation for each card
       const flipper = el.querySelector(".cocard-flipper");
       if (flipper) {
         let flipDeg = 0;
@@ -459,7 +599,6 @@
       }
     });
 
-    // Sync fixed right-side title & description (opacity fade only, locked in place)
     const captionStack = $("#cocard-caption-stack");
     if (captionStack) {
       const slides = Array.from(captionStack.querySelectorAll(".cocard-caption-slide"));
@@ -519,15 +658,17 @@
     updateCocardTransforms(progress * getCocardTotalUnits(count));
   }
 
-  function renderCocardSection() {
+  function renderCocardSection(preserveIndex) {
     if (!data.cocards) return;
     const gallery = $("#cocard-gallery");
     const captionStack = $("#cocard-caption-stack");
     if (!gallery) return;
 
     const projects = data.cocards.projects;
-    mobileCocardIndex = 0;
-    mobileCocardFlipped = false;
+    if (!preserveIndex) {
+      mobileCocardIndex = 0;
+      mobileCocardFlipped = false;
+    }
     updateCocardSectionHeight(projects.length);
 
     gallery.innerHTML = projects
@@ -538,7 +679,7 @@
               type="button"
               class="cocard-trigger"
               data-index="${idx}"
-              aria-label="Rotate or focus ${escapeHtml(card.title.replace(/\n/g, " "))}"
+              aria-label="${escapeHtml(card.title.replace(/\n/g, " "))}"
             >
               <div class="cocard-flipper">
                 <div class="cocard-face cocard-face--front">
@@ -651,7 +792,6 @@
       const translateZ = -absDelta * (mobile ? 130 : 210);
       const rotateY = reduced ? 0 : Math.max(-44, Math.min(44, -delta * 28));
 
-      // Full opacity on focused logo, smooth steep drop to subtle ~0.16 on unfocused neighbors
       const opacity = absDelta >= 2.0 ? 0 : Math.pow(Math.max(0, 1 - absDelta / 2.0), 2.6);
 
       el.style.transform = `translate3d(calc(-50% + ${translateX.toFixed(1)}px), -50%, ${translateZ.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(4)})`;
@@ -660,7 +800,6 @@
       el.classList.toggle("is-focused", isFocused);
     });
 
-    // Crossfade semi-transparent real-life application background photos 1:1 with scroll
     const bgStack = $("#logo-bg-stack");
     if (bgStack) {
       const layers = Array.from(bgStack.querySelectorAll(".logo-bg-layer"));
@@ -673,7 +812,6 @@
       });
     }
 
-    // Sync fixed left-side title & description (opacity fade only, locked in place)
     const captionStack = $("#logo-caption-stack");
     if (captionStack) {
       const slides = Array.from(captionStack.querySelectorAll(".design-caption-slide"));
@@ -733,7 +871,7 @@
     updateLogoTransforms(progress * (count - 1));
   }
 
-  function renderLogoSection() {
+  function renderLogoSection(preserveIndex) {
     if (!data.logos) return;
     const gallery = $("#logo-gallery");
     const bgStack = $("#logo-bg-stack");
@@ -741,7 +879,7 @@
     if (!gallery) return;
 
     const projects = data.logos.projects;
-    mobileLogoIndex = 0;
+    if (!preserveIndex) mobileLogoIndex = 0;
     updateLogoSectionHeight(projects.length);
 
     if (bgStack) {
@@ -771,7 +909,7 @@
               type="button"
               class="design-trigger"
               data-index="${idx}"
-              aria-label="Focus ${escapeHtml(logo.title)}"
+              aria-label="${escapeHtml(logo.title)}"
             >
               <div class="logo-frame">
                 <img
@@ -836,26 +974,21 @@
     const progress = Math.min(Math.max(-rect.top / scrollable, 0), 1);
     const viewH = viewport.clientHeight || window.innerHeight;
 
-    // 3 columns: Left (0) slides UP, Middle (1) slides DOWN, Right (2) slides UP
     cols.forEach((col, idx) => {
       const colH = col.scrollHeight;
       const maxShift = Math.max(colH - viewH, 160);
       let y;
       if (idx % 2 === 1) {
-        // Middle column slides DOWN as you scroll down (starts at -maxShift so it fills viewport cleanly)
         y = -(1 - progress) * maxShift;
       } else {
-        // Left & Right columns slide UP as you scroll down
         y = -progress * maxShift;
       }
       col.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
     });
   }
 
-
-
   /* ------------------------------------------------------------------------
-     SECTION 02D — Banners & Flyers 7-Column Uniform-Gap Masonry + Lightbox
+     SECTION 02D — Banners & Flyers Justified-Row Editorial Wall + Lightbox
      ------------------------------------------------------------------------ */
 
   function renderBannersFlyersSection() {
@@ -869,7 +1002,6 @@
     const b = bf.banners || [];
     const f = bf.flyers || [];
 
-    // Interleave banners and flyers evenly so every column mixes wide and tall proportions
     const curated = [];
     const maxLen = Math.max(b.length, f.length);
     for (let i = 0; i < maxLen; i++) {
@@ -895,7 +1027,6 @@
         item.width && item.height ? item.width / item.height : 1.25
       );
 
-      // Optimal DP partition into justified rows so every row (including last) is balanced & flush
       const dp = new Array(n + 1).fill(Infinity);
       const prev = new Array(n + 1).fill(0);
       dp[0] = 0;
@@ -970,7 +1101,6 @@
     layoutJustifiedRows();
     window.addEventListener("resize", layoutJustifiedRows, { passive: true });
 
-    // Clean image-only lightbox
     const lightbox = $("#bf-lightbox");
     const lbImg = $("#bf-lightbox-img");
     const lbClose = $("#bf-lightbox-close");
@@ -1020,7 +1150,10 @@
 
     if (eyebrow) eyebrow.textContent = ev.indexLabel;
     if (heading) heading.textContent = ev.heading;
-    if (meta) meta.textContent = `${ev.eventName} · ${ev.meta}`;
+    if (meta) {
+      meta.textContent =
+        currentLang === "zh-TW" ? ev.meta : `${ev.eventName} · ${ev.meta}`;
+    }
 
     if (spread && Array.isArray(ev.plates)) {
       spread.innerHTML = ev.plates
@@ -1083,7 +1216,6 @@
       )
       .join("");
 
-    // Sync immediately and once images finish decoding so scrollHeight is exact
     syncLensCollageWithScroll();
     grid.querySelectorAll("img").forEach((img) => {
       if (!img.complete) {
@@ -1132,14 +1264,12 @@
         units: 0,
       }));
 
-      // Distribute portraits evenly across columns
       portraits.forEach((p, idx) => {
         const b = colBuckets[idx % colCount];
         b.portraits.push(p);
         b.units += 2;
       });
 
-      // Fill remaining row units in each column with landscapes so every column ends flush
       let lIdx = 0;
       colBuckets.forEach((b) => {
         while (b.units < targetUnits && lIdx < landscapes.length) {
@@ -1156,7 +1286,6 @@
         shortest.units += 1;
       }
 
-      // Interleave portraits and landscapes inside each column with staggered start
       const tilesHtml = [];
       colBuckets.forEach((b, colIdx) => {
         const pList = b.portraits.slice();
@@ -1227,7 +1356,7 @@
     }
   }
 
-  function renderFilmSection() {
+  function renderFilmSection(markVisible) {
     const f = data.film;
     const eyebrow = $("#film-eyebrow");
     const heading = $("#film-heading");
@@ -1242,12 +1371,12 @@
     list.innerHTML = f.projects
       .map(
         (film) => `
-          <article class="film-entry reveal">
+          <article class="film-entry reveal${markVisible ? " is-visible" : ""}">
             <button
               type="button"
               class="film-trigger"
               data-film-id="${escapeHtml(film.id)}"
-              aria-label="Open screening view for ${escapeHtml(film.title)}"
+              aria-label="${escapeHtml(film.title)}"
             >
               <div class="film-frame">
                 <img
@@ -1408,16 +1537,9 @@
     if (toggle) toggle.textContent = "Preview Reel";
   }
 
-  function openVideoModal(filmId) {
-    const film = data.film.projects.find((f) => f.id === filmId);
-    if (!film || !videoModal) return;
-
-    lastFocusedElement = document.activeElement;
-    activeFilm = film;
-    previewProgress = 0;
-    stopPreviewPlayback();
-
-    $("#video-modal-eyebrow").textContent = `Film Screening · ${film.year}`;
+  function renderVideoModalMeta(film) {
+    const ui = getUi();
+    $("#video-modal-eyebrow").textContent = `${ui.modal.filmScreening} · ${film.year}`;
     $("#video-modal-title").textContent = film.title;
     $("#video-modal-desc").textContent = film.description;
     $("#video-modal-credits").innerHTML = film.credits
@@ -1430,6 +1552,18 @@
         `
       )
       .join("");
+  }
+
+  function openVideoModal(filmId) {
+    const film = data.film.projects.find((f) => f.id === filmId);
+    if (!film || !videoModal) return;
+
+    lastFocusedElement = document.activeElement;
+    activeFilm = film;
+    previewProgress = 0;
+    stopPreviewPlayback();
+
+    renderVideoModalMeta(film);
 
     const stage = $("#video-stage");
     if (film.videoSrc) {
@@ -1512,6 +1646,71 @@
   }
 
   /* ------------------------------------------------------------------------
+     Language Switcher (EN / 繁中)
+     ------------------------------------------------------------------------ */
+
+  function setLanguage(lang) {
+    if (lang !== "en" && lang !== "zh-TW") return;
+    if (lang === currentLang) return;
+
+    currentLang = lang;
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch (_) {
+      // Ignore storage errors
+    }
+
+    data = getLocalizedData();
+    applyUiTranslations();
+    renderSiteMeta();
+    renderHero();
+    renderDesignSection(true);
+    renderCocardSection(true);
+    renderLogoSection(true);
+
+    const bfHeading = $("#banners-flyers-heading");
+    if (bfHeading && data.bannersFlyers) bfHeading.textContent = data.bannersFlyers.heading;
+
+    renderEventIdentitySection();
+
+    const epHeading = $("#event-photography-heading");
+    if (epHeading && data.eventPhotography) epHeading.textContent = data.eventPhotography.heading;
+
+    const aboutHeading = $("#about-heading");
+    if (aboutHeading && data.photography) aboutHeading.textContent = data.photography.heading;
+
+    renderFilmSection(true);
+    renderContactSection();
+
+    if (projectModal && projectModal.classList.contains("is-open") && currentProjectIndex >= 0) {
+      const proj = data.graphicDesign.projects[currentProjectIndex];
+      if (proj) renderProjectModalContent(proj);
+    }
+
+    if (videoModal && videoModal.classList.contains("is-open") && activeFilm) {
+      const updatedFilm = data.film.projects.find((f) => f.id === activeFilm.id);
+      if (updatedFilm) {
+        activeFilm = updatedFilm;
+        renderVideoModalMeta(updatedFilm);
+      }
+    }
+
+    syncCoverflowWithScroll();
+    syncCocardWithScroll();
+    syncLogoWithScroll();
+    syncLensCollageWithScroll();
+  }
+
+  function initLanguageSwitcher() {
+    $$(".lang-btn[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetLang = btn.getAttribute("data-lang");
+        if (targetLang) setLanguage(targetLang);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Navigation, Scroll State, Mobile Menu & Subtle Parallax
      ------------------------------------------------------------------------ */
 
@@ -1542,7 +1741,6 @@
           header.classList.toggle("is-scrolled", scrollY > heroHeight + transitionMid - 80);
         }
 
-        // Dynamic, GPU-accelerated hero scroll motion (disabled when reduced motion is preferred)
         if (heroMedia && !prefersReducedMotion.matches) {
           const clampedY = Math.min(Math.max(scrollY, 0), heroHeight * 1.2);
           const progress = Math.min(Math.max(scrollY / Math.max(heroHeight, 1), 0), 1);
@@ -1570,7 +1768,6 @@
           if (heroBottomBar) heroBottomBar.style.opacity = "1";
         }
 
-        // Active navigation link tracking
         let activeId = "home";
         const triggerLine = scrollY + window.innerHeight * 0.35;
         sections.forEach((sec) => {
@@ -1672,7 +1869,6 @@
   }
 
   function initInteractions() {
-    // Modal close buttons & backdrop clicks
     const pmClose = $("#project-modal-close");
     const pmPrev = $("#project-modal-prev");
     const pmNext = $("#project-modal-next");
@@ -1695,7 +1891,6 @@
       });
     }
 
-    // Keyboard shortcuts for modals
     document.addEventListener("keydown", (e) => {
       if (projectModal && projectModal.classList.contains("is-open")) {
         if (e.key === "Escape") closeProjectModal();
@@ -1706,7 +1901,6 @@
       }
     });
 
-    // Copy email helper with clipboard fallback
     const copyBtn = $("#copy-email-btn");
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {
@@ -1729,7 +1923,6 @@
       });
     }
 
-    // 3D Cover Flow Prev / Next controls & mobile touch swipe
     const cfPrev = $("#coverflow-prev");
     const cfNext = $("#coverflow-next");
     if (cfPrev) {
@@ -1818,7 +2011,6 @@
       );
     }
 
-    // Back to top button
     const topBtn = $("#back-to-top");
     if (topBtn) {
       topBtn.addEventListener("click", () => {
@@ -1848,11 +2040,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Bootstrap
-     ------------------------------------------------------------------------ */
-
-
-  /* ------------------------------------------------------------------------
      Editorial Asset Preloader (Downloads & decodes all graphics before scroll)
      ------------------------------------------------------------------------ */
 
@@ -1862,36 +2049,36 @@
       if (src && typeof src === "string") urls.add(src);
     };
 
-    if (data.hero) add(data.hero.image);
-    if (data.graphicDesign && Array.isArray(data.graphicDesign.projects)) {
-      data.graphicDesign.projects.forEach((p) => add(p.image));
+    if (rawData.hero) add(rawData.hero.image);
+    if (rawData.graphicDesign && Array.isArray(rawData.graphicDesign.projects)) {
+      rawData.graphicDesign.projects.forEach((p) => add(p.image));
     }
-    if (data.cocards && Array.isArray(data.cocards.projects)) {
-      data.cocards.projects.forEach((c) => {
+    if (rawData.cocards && Array.isArray(rawData.cocards.projects)) {
+      rawData.cocards.projects.forEach((c) => {
         add(c.frontImage);
         add(c.backImage);
       });
     }
-    if (data.logos && Array.isArray(data.logos.projects)) {
-      data.logos.projects.forEach((l) => {
+    if (rawData.logos && Array.isArray(rawData.logos.projects)) {
+      rawData.logos.projects.forEach((l) => {
         add(l.image);
         add(l.bgImage);
       });
     }
-    if (data.bannersFlyers) {
-      (data.bannersFlyers.banners || []).forEach((b) => add(b.src));
-      (data.bannersFlyers.flyers || []).forEach((f) => add(f.src));
+    if (rawData.bannersFlyers) {
+      (rawData.bannersFlyers.banners || []).forEach((b) => add(b.src));
+      (rawData.bannersFlyers.flyers || []).forEach((f) => add(f.src));
     }
-    if (data.eventIdentity && Array.isArray(data.eventIdentity.plates)) {
-      data.eventIdentity.plates.forEach((p) => add(p.src));
+    if (rawData.eventIdentity && Array.isArray(rawData.eventIdentity.plates)) {
+      rawData.eventIdentity.plates.forEach((p) => add(p.src));
     }
-    if (data.photography && Array.isArray(data.photography.columns)) {
-      data.photography.columns.forEach((col) => {
+    if (rawData.photography && Array.isArray(rawData.photography.columns)) {
+      rawData.photography.columns.forEach((col) => {
         col.forEach((photo) => add(photo.src));
       });
     }
-    if (data.eventPhotography && Array.isArray(data.eventPhotography.photos)) {
-      data.eventPhotography.photos.forEach((photo) => add(photo.src));
+    if (rawData.eventPhotography && Array.isArray(rawData.eventPhotography.photos)) {
+      rawData.eventPhotography.photos.forEach((photo) => add(photo.src));
     }
     return Array.from(urls);
   }
@@ -1937,7 +2124,6 @@
     const percentEl = $("#preloader-percent");
     const statusEl = $("#preloader-status");
 
-    // Lock scroll strictly across wheel, touch, and keyboard until 100% loaded
     window.scrollTo(0, 0);
     const preventScroll = (e) => e.preventDefault();
     const preventKeyScroll = (e) => {
@@ -1958,6 +2144,7 @@
     let finished = false;
 
     const updateUI = () => {
+      const ui = getUi();
       const ratio = total > 0 ? Math.min(loaded / total, 1) : 1;
       const pct = Math.round(ratio * 100);
       if (fillEl) fillEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
@@ -1965,8 +2152,8 @@
       if (statusEl) {
         statusEl.textContent =
           loaded >= total
-            ? "Ready"
-            : `Downloading assets · ${loaded} / ${total}`;
+            ? ui.preloader.ready
+            : `${ui.preloader.downloading} · ${loaded} / ${total}`;
       }
     };
 
@@ -1976,7 +2163,6 @@
       loaded = total;
       updateUI();
 
-      // Re-sync all scroll-driven stages now that every graphic is decoded
       syncCoverflowWithScroll();
       syncCocardWithScroll();
       syncLogoWithScroll();
@@ -2036,6 +2222,7 @@
   }
 
   function init() {
+    applyUiTranslations();
     renderSiteMeta();
     renderHero();
     renderDesignSection();
@@ -2047,6 +2234,7 @@
     renderEventPhotographySection();
     renderFilmSection();
     renderContactSection();
+    initLanguageSwitcher();
     initHeaderAndScroll();
     initMobileMenu();
     initRevealObserver();

@@ -18,14 +18,14 @@ window.PORTFOLIO_DATA = {
     description:
       "Minimalist editorial portfolio showcasing graphic design, photography, and filmmaking.",
     copyrightYear: "2026",
-    location: "City, Country",
+    location: "Taiwan",
   },
 
   hero: {
     greeting: "你好",
     greetingAriaLabel: "Hello in Traditional Chinese",
     intro:
-      "Independent visual designer, photographer, and filmmaker. Replace this short introduction with your own voice, perspective, and creative focus.",
+      "Independent visual designer, photographer, and filmmaker focused on minimalist layout, visual storytelling, and brand direction.",
     disciplines: ["Graphic Design", "Photography", "Film & Video"],
     image: "assets/hero/hero-landscape.jpg",
     imageAlt:
