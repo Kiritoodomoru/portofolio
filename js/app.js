@@ -877,40 +877,70 @@
       if (f[i]) curated.push(f[i]);
     }
 
-    let currentColCount = 0;
+    let lastLayoutBucket = "";
 
-    function layoutMasonry() {
-      if (!wall) return;
+    function layoutJustifiedRows() {
+      if (!wall || curated.length === 0) return;
       const w = window.innerWidth;
-      const colCount = w <= 680 ? 2 : w <= 1100 ? 4 : 7;
-      if (colCount === currentColCount) return;
-      currentColCount = colCount;
+      const wallWidth = wall.clientWidth || Math.min(w - 40, 1480);
+      const targetH = w <= 680 ? 150 : w <= 1100 ? 185 : 225;
+      const bucket = `${Math.round(wallWidth / 80)}-${targetH}`;
+      if (bucket === lastLayoutBucket) return;
+      lastLayoutBucket = bucket;
 
-      const columns = Array.from({ length: colCount }, () => ({
-        height: 0,
-        items: [],
-      }));
+      const style = window.getComputedStyle(wall);
+      const gap = parseFloat(style.rowGap) || 12;
+      const n = curated.length;
+      const aspects = curated.map((item) =>
+        item.width && item.height ? item.width / item.height : 1.25
+      );
 
-      curated.forEach((item) => {
-        let target = columns[0];
-        for (let i = 1; i < columns.length; i++) {
-          if (columns[i].height < target.height) {
-            target = columns[i];
+      // Optimal DP partition into justified rows so every row (including last) is balanced & flush
+      const dp = new Array(n + 1).fill(Infinity);
+      const prev = new Array(n + 1).fill(0);
+      dp[0] = 0;
+
+      for (let i = 0; i < n; i++) {
+        if (!Number.isFinite(dp[i])) continue;
+        let aspectSum = 0;
+        for (let j = i + 1; j <= n; j++) {
+          aspectSum += aspects[j - 1];
+          const count = j - i;
+          const availW = Math.max(wallWidth - gap * (count - 1), 120);
+          const rowH = availW / aspectSum;
+          const logDiff = Math.log(Math.max(rowH, 1) / targetH);
+          const cost = logDiff * logDiff;
+          if (dp[i] + cost < dp[j]) {
+            dp[j] = dp[i] + cost;
+            prev[j] = i;
           }
+          if (count > 1 && rowH < targetH * 0.48) break;
         }
-        const ratio = item.width && item.height ? item.height / item.width : 0.75;
-        target.items.push(item);
-        target.height += ratio + 0.065;
-      });
+      }
 
-      wall.innerHTML = columns
+      const rows = [];
+      let cur = n;
+      while (cur > 0) {
+        const start = prev[cur];
+        rows.push(curated.slice(start, cur));
+        cur = start;
+      }
+      rows.reverse();
+
+      wall.innerHTML = rows
         .map(
-          (col) => `
-            <div class="bf-col">
-              ${col.items
-                .map(
-                  (item) => `
-                    <figure class="bf-piece" data-reveal>
+          (row) => `
+            <div class="bf-row">
+              ${row
+                .map((item) => {
+                  const aspect =
+                    item.width && item.height ? item.width / item.height : 1.25;
+                  return `
+                    <figure
+                      class="bf-piece"
+                      style="flex: ${aspect.toFixed(6)} 1 0%; aspect-ratio: ${item.width} / ${item.height};"
+                      data-reveal
+                    >
                       <button
                         type="button"
                         class="bf-card-trigger"
@@ -928,8 +958,8 @@
                         />
                       </button>
                     </figure>
-                  `
-                )
+                  `;
+                })
                 .join("")}
             </div>
           `
@@ -937,8 +967,8 @@
         .join("");
     }
 
-    layoutMasonry();
-    window.addEventListener("resize", layoutMasonry, { passive: true });
+    layoutJustifiedRows();
+    window.addEventListener("resize", layoutJustifiedRows, { passive: true });
 
     // Clean image-only lightbox
     const lightbox = $("#bf-lightbox");
