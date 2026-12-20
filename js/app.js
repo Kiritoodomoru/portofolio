@@ -1072,63 +1072,110 @@
     if (heading && ep.heading) heading.textContent = ep.heading;
     if (!wall || photos.length === 0) return;
 
+    const portraits = photos.filter((p) => p.height > p.width);
+    const landscapes = photos.filter((p) => p.width >= p.height);
+
     let currentColCount = 0;
+
+    function updateRowHeight(colCount) {
+      const style = window.getComputedStyle(wall);
+      const gap = parseFloat(style.columnGap) || 12;
+      const wallWidth = wall.clientWidth || Math.min(window.innerWidth, 1560);
+      const colWidth = (wallWidth - gap * (colCount - 1)) / colCount;
+      const rowH = Math.max(80, Math.round((colWidth * 2) / 3));
+      wall.style.setProperty("--ep-row-h", `${rowH}px`);
+    }
 
     function layoutMasonry() {
       const w = window.innerWidth;
       const colCount = w <= 680 ? 2 : w <= 1100 ? 3 : 4;
+      updateRowHeight(colCount);
       if (colCount === currentColCount) return;
       currentColCount = colCount;
 
-      const columns = Array.from({ length: colCount }, () => ({
-        height: 0,
-        items: [],
+      const totalUnits = portraits.length * 2 + landscapes.length;
+      const targetUnits = Math.ceil(totalUnits / colCount);
+
+      const colBuckets = Array.from({ length: colCount }, () => ({
+        portraits: [],
+        landscapes: [],
+        units: 0,
       }));
 
-      photos.forEach((photo) => {
-        let target = columns[0];
-        for (let i = 1; i < columns.length; i++) {
-          if (columns[i].height < target.height) {
-            target = columns[i];
-          }
-        }
-        const ratio = photo.width && photo.height ? photo.height / photo.width : 0.75;
-        target.items.push(photo);
-        target.height += ratio + 0.065;
+      // Distribute portraits evenly across columns
+      portraits.forEach((p, idx) => {
+        const b = colBuckets[idx % colCount];
+        b.portraits.push(p);
+        b.units += 2;
       });
 
-      wall.innerHTML = columns
-        .map(
-          (col) => `
-            <div class="ep-col">
-              ${col.items
-                .map(
-                  (photo) => `
-                    <figure class="ep-piece" data-reveal>
-                      <button
-                        type="button"
-                        class="ep-card-trigger"
-                        data-bf-src="${escapeHtml(photo.src)}"
-                        data-bf-alt="${escapeHtml(photo.alt)}"
-                        aria-label="Inspect ${escapeHtml(photo.alt)}"
-                      >
-                        <img
-                          src="${escapeHtml(photo.src)}"
-                          alt="${escapeHtml(photo.alt)}"
-                          width="${photo.width}"
-                          height="${photo.height}"
-                          loading="eager"
-                          decoding="async"
-                        />
-                      </button>
-                    </figure>
-                  `
-                )
-                .join("")}
-            </div>
-          `
-        )
-        .join("");
+      // Fill remaining row units in each column with landscapes so every column ends flush
+      let lIdx = 0;
+      colBuckets.forEach((b) => {
+        while (b.units < targetUnits && lIdx < landscapes.length) {
+          b.landscapes.push(landscapes[lIdx++]);
+          b.units += 1;
+        }
+      });
+      while (lIdx < landscapes.length) {
+        let shortest = colBuckets[0];
+        for (let i = 1; i < colBuckets.length; i++) {
+          if (colBuckets[i].units < shortest.units) shortest = colBuckets[i];
+        }
+        shortest.landscapes.push(landscapes[lIdx++]);
+        shortest.units += 1;
+      }
+
+      // Interleave portraits and landscapes inside each column with staggered start
+      const tilesHtml = [];
+      colBuckets.forEach((b, colIdx) => {
+        const pList = b.portraits.slice();
+        const lList = b.landscapes.slice();
+        const ordered = [];
+        let preferPortrait = colIdx % 2 === 0;
+
+        while (pList.length || lList.length) {
+          if (preferPortrait && pList.length) {
+            ordered.push({ photo: pList.shift(), span: 2 });
+          } else if (lList.length) {
+            ordered.push({ photo: lList.shift(), span: 1 });
+          } else if (pList.length) {
+            ordered.push({ photo: pList.shift(), span: 2 });
+          }
+          preferPortrait = !preferPortrait;
+        }
+
+        let rowCursor = 1;
+        ordered.forEach(({ photo, span }) => {
+          tilesHtml.push(`
+            <figure
+              class="ep-piece ep-piece--${span === 2 ? "portrait" : "landscape"}"
+              style="grid-column: ${colIdx + 1}; grid-row: ${rowCursor} / span ${span};"
+              data-reveal
+            >
+              <button
+                type="button"
+                class="ep-card-trigger"
+                data-bf-src="${escapeHtml(photo.src)}"
+                data-bf-alt="${escapeHtml(photo.alt)}"
+                aria-label="Inspect ${escapeHtml(photo.alt)}"
+              >
+                <img
+                  src="${escapeHtml(photo.src)}"
+                  alt="${escapeHtml(photo.alt)}"
+                  width="${photo.width}"
+                  height="${photo.height}"
+                  loading="eager"
+                  decoding="async"
+                />
+              </button>
+            </figure>
+          `);
+          rowCursor += span;
+        });
+      });
+
+      wall.innerHTML = tilesHtml.join("");
     }
 
     layoutMasonry();
