@@ -26,7 +26,7 @@ window.PORTFOLIO_DATA = {
     greetingAriaLabel: "Hello in Traditional Chinese",
     intro:
       "Independent visual designer and photographer focused on minimalist layout, visual storytelling, and brand direction.",
-    disciplines: ["Graphic Design", "Photography"],
+    disciplines: ["Graphic Design", "Photography", "AI-Assisted Systems"],
     image: "assets/hero/hero-landscape.jpg",
     imageAlt:
       "Landscape photograph by FAFA HUANG | 黃勇辰",
@@ -798,6 +798,144 @@ window.PORTFOLIO_DATA = {
       { src: "assets/event-photography/ep-28.jpg", width: 1400, height: 933, alt: "Event photography — classic green station wagon display" },
       { src: "assets/event-photography/ep-29.jpg", width: 1400, height: 933, alt: "Event photography — vintage sedan showcase" },
       { src: "assets/event-photography/ep-30.jpg", width: 933, height: 1400, alt: "Event photography — event medal detail" },
+    ],
+  },
+
+  aiProjects: {
+    heading: "AI-Assisted",
+    intro:
+      "Production systems, native apps, and code-driven media pipelines engineered through AI-assisted workflows—starting with the site you are browsing right now.",
+    projects: [
+      {
+        id: "ai-01",
+        number: "01",
+        title: "This Editorial Portfolio",
+        category: "Web Architecture · Live Site",
+        year: "2026",
+        highlighted: true,
+        badge: "THIS WEBSITE · BUILT WITH AI",
+        plateTag: "YOU ARE HERE",
+        schematic: "portfolio",
+        summary:
+          "You are looking at it. Designed and engineered end-to-end with AI-assisted iteration—zero frontend frameworks, custom scroll-driven 3D cover-flow physics, flush justified masonry math, and instant EN / 繁中 localization.",
+        capabilities: [
+          "Scroll-driven 3D cover-flow stages & flip cards",
+          "Zero-crop justified masonry & 2:1 flush photo grids",
+          "Instant EN / Traditional Chinese (Taiwan) switching",
+        ],
+        stack: "HTML5 · Vanilla CSS · Vanilla JS · GitHub Pages · Tailscale",
+        links: [
+          {
+            label: "GitHub Repository",
+            href: "https://github.com/Kiritoodomoru/portofolio",
+          },
+        ],
+      },
+      {
+        id: "ai-02",
+        number: "02",
+        title: "3D Engineering Video Pipeline",
+        category: "Code-Driven 3D Motion Graphics",
+        year: "2026",
+        highlighted: false,
+        badge: "3-STAGE REMOTION + THREE.JS",
+        plateTag: "11-VIDEO SERIES",
+        schematic: "video-pipeline",
+        summary:
+          "A reproducible 3-stage code pipeline producing an 11-video Indonesian engineering mechanics explainer series without generative video AI—turning raw scripts into timed TTS audio, continuous Three.js 3D stress meshes, and 1080p renders.",
+        capabilities: [
+          "Script-to-speech with word-level timeline.json sync",
+          "Procedural Three.js & React Three Fiber 3D meshes",
+          "Headless 1080p batch rendering via Remotion & Colab",
+        ],
+        stack: "Remotion · Three.js · React Three Fiber · edge-tts · Python",
+        links: [],
+      },
+      {
+        id: "ai-03",
+        number: "03",
+        title: "Project Radon",
+        category: "Mandarin Vocabulary Engine",
+        year: "2026",
+        highlighted: false,
+        badge: "RUST CORE · SELF-HOSTED WEB APP",
+        plateTag: "958+ ENTRIES",
+        schematic: "radon",
+        summary:
+          "A Rust-backed Traditional Mandarin vocabulary database and web app ingesting 47 study documents (~958+ entries), auditing Pinyin consistency, and running resumable staged 'brain sync' assessments hosted on a private homelab server.",
+        capabilities: [
+          "Rust core indexing 47 ingested textbook documents",
+          "Staged 'brain sync' tests with persistent session state",
+          "Deduplicated TOCFL mock-test vocabulary expansion",
+        ],
+        stack: "Rust (radon-core) · Web UI · Tailscale · Homelab Linux",
+        links: [],
+      },
+      {
+        id: "ai-04",
+        number: "04",
+        title: "tw-dict",
+        category: "Offline Native Android App",
+        year: "2026",
+        highlighted: false,
+        badge: "OFFLINE-FIRST · KOTLIN & COMPOSE",
+        plateTag: "ZH-TW · FTS5",
+        schematic: "tw-dict",
+        summary:
+          "An offline-first Taiwan Traditional Mandarin dictionary built natively in Kotlin and Jetpack Compose, uniting Moedict, CC-CEDICT, animCJK stroke-order animations, Tatoeba examples, and offline zh-TW speech synthesis.",
+        capabilities: [
+          "Instant full-text search via Room & SQLite FTS5",
+          "Interactive animCJK stroke-order playback",
+          "100% offline Moedict, CC-CEDICT & zh-TW TTS",
+        ],
+        stack: "Kotlin · Jetpack Compose · Material 3 · SQLite FTS5 · animCJK",
+        links: [],
+      },
+      {
+        id: "ai-05",
+        number: "05",
+        title: "Server Monitor Dashboard",
+        category: "Self-Hosted Telemetry UI",
+        year: "2026",
+        highlighted: false,
+        badge: "HOMELAB · REAL-TIME METRICS",
+        plateTag: "LIVE TELEMETRY",
+        schematic: "dashboard",
+        summary:
+          "A lightweight self-hosted monitoring dashboard built for repurposed LAN servers over Tailscale, delivering responsive live CPU, memory, thermal, and storage telemetry in a zero-bloat dark interface.",
+        capabilities: [
+          "Low-latency system & thermal telemetry charts",
+          "Optimized Vite production bundle for low-power hardware",
+          "Private Tailscale mesh deployment on headless nodes",
+        ],
+        stack: "Vite · JavaScript · CSS · Tailscale · Linux",
+        links: [
+          {
+            label: "GitHub Repository",
+            href: "https://github.com/Kiritoodomoru/server-dashboard",
+          },
+        ],
+      },
+      {
+        id: "ai-06",
+        number: "06",
+        title: "Dump",
+        category: "Android Binary-Diff Updater",
+        year: "2026",
+        highlighted: false,
+        badge: "NATIVE JNI · HDIFFPATCH",
+        plateTag: "DELTA APK",
+        schematic: "dump",
+        summary:
+          "A self-hosted Android application engineered with an automated background binary differential APK update pipeline—applying compact native HDiffPatch deltas via JNI and WorkManager instead of redownloading full APKs.",
+        capabilities: [
+          "Native libhpatchz.so binary patching via Android JNI",
+          "Scheduled background delta updates via WorkManager",
+          "Minimal bandwidth footprint for self-hosted releases",
+        ],
+        stack: "Kotlin · Android JNI · HDiffPatch (C) · WorkManager",
+        links: [],
+      },
     ],
   },
 

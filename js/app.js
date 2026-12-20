@@ -33,6 +33,7 @@
         home: "Home",
         work: "Work",
         about: "About",
+        ai: "AI",
         film: "Film",
         contact: "Contact",
         menu: "Menu",
@@ -118,6 +119,14 @@
       eventPhotography: rawData.eventPhotography
         ? Object.assign({}, rawData.eventPhotography, loc.eventPhotography || {})
         : null,
+      aiProjects: rawData.aiProjects
+        ? Object.assign({}, rawData.aiProjects, loc.aiProjects || {}, {
+            projects: mergeById(
+              rawData.aiProjects.projects,
+              loc.aiProjects && loc.aiProjects.projects
+            ),
+          })
+        : null,
       contact: Object.assign({}, rawData.contact, loc.contact || {}),
     };
   }
@@ -138,6 +147,8 @@
   let mobileCocardFlipped = false;
   let logoProgress = 0;
   let mobileLogoIndex = 0;
+  let aiProgress = 0;
+  let mobileAiIndex = 0;
   let activeFilm = null;
   let previewTimer = null;
   let previewProgress = 0;
@@ -949,6 +960,310 @@
     syncLogoWithScroll();
   }
 
+  /* ------------------------------------------------------------------------
+     SECTION 04 — AI-Assisted Projects (Scroll-Driven 3D Cover Flow)
+     ------------------------------------------------------------------------ */
+
+  function renderAiSchematic(key) {
+    switch (key) {
+      case "portfolio":
+        return `
+          <svg class="ai-schematic-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="16" y1="24" x2="304" y2="24" stroke="rgba(245,243,238,0.16)" stroke-width="1"/>
+            <rect x="24" y="12" width="44" height="4" fill="rgba(245,243,238,0.45)"/>
+            <rect x="246" y="12" width="22" height="4" fill="rgba(245,243,238,0.75)"/>
+            <rect x="274" y="12" width="22" height="4" fill="rgba(245,243,238,0.22)"/>
+            <polygon points="34,54 78,46 78,136 34,128" stroke="rgba(245,243,238,0.22)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+            <polygon points="86,44 124,38 124,144 86,138" stroke="rgba(245,243,238,0.38)" stroke-width="1" fill="rgba(255,255,255,0.03)"/>
+            <rect x="132" y="34" width="76" height="114" stroke="#f5f3ee" stroke-width="1.25" fill="rgba(245,243,238,0.07)"/>
+            <line x1="144" y1="54" x2="196" y2="54" stroke="rgba(245,243,238,0.5)" stroke-width="1"/>
+            <line x1="144" y1="64" x2="180" y2="64" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <rect x="144" y="78" width="52" height="54" stroke="rgba(245,243,238,0.35)" stroke-width="1"/>
+            <polygon points="216,38 254,44 254,138 216,144" stroke="rgba(245,243,238,0.38)" stroke-width="1" fill="rgba(255,255,255,0.03)"/>
+            <polygon points="262,46 296,54 296,128 262,136" stroke="rgba(245,243,238,0.22)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+            <line x1="16" y1="162" x2="304" y2="162" stroke="rgba(245,243,238,0.12)" stroke-width="1"/>
+          </svg>
+        `;
+      case "video-pipeline":
+        return `
+          <svg class="ai-schematic-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="28" y="38" width="12" height="82" stroke="rgba(245,243,238,0.45)" stroke-width="1" fill="rgba(245,243,238,0.06)"/>
+            <line x1="28" y1="46" x2="40" y2="38" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <line x1="28" y1="62" x2="40" y2="54" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <line x1="28" y1="78" x2="40" y2="70" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <line x1="28" y1="94" x2="40" y2="86" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <line x1="28" y1="110" x2="40" y2="102" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <path d="M40 66 Q156 66 268 92 L268 112 Q156 86 40 86 Z" stroke="#fafafa" stroke-width="1.2" fill="rgba(255,255,255,0.04)"/>
+            <path d="M40 66 Q156 66 268 92" stroke="#ff6363" stroke-width="1.6"/>
+            <line x1="268" y1="38" x2="268" y2="84" stroke="#ff6363" stroke-width="1.4"/>
+            <polygon points="268,88 263,78 273,78" fill="#ff6363"/>
+            <line x1="28" y1="146" x2="292" y2="146" stroke="rgba(245,243,238,0.16)" stroke-width="1"/>
+            <rect x="28" y="138" width="66" height="16" fill="#0e0e0d" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <rect x="127" y="138" width="66" height="16" fill="#0e0e0d" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <rect x="226" y="138" width="66" height="16" fill="#0e0e0d" stroke="rgba(255,99,99,0.55)" stroke-width="1"/>
+            <text x="61" y="149" text-anchor="middle" fill="rgba(245,243,238,0.72)" font-size="7.5" font-family="Inter, sans-serif" letter-spacing="1.2">TTS</text>
+            <text x="160" y="149" text-anchor="middle" fill="rgba(245,243,238,0.72)" font-size="7.5" font-family="Inter, sans-serif" letter-spacing="1.2">THREE.JS</text>
+            <text x="259" y="149" text-anchor="middle" fill="#ff6363" font-size="7.5" font-family="Inter, sans-serif" letter-spacing="1.2">1080P</text>
+          </svg>
+        `;
+      case "radon":
+        return `
+          <svg class="ai-schematic-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="34" y="34" width="84" height="104" stroke="rgba(245,243,238,0.34)" stroke-width="1" fill="rgba(255,255,255,0.03)"/>
+            <path d="M56 112 V60 H80 C92 60 98 66 98 76 C98 84 93 90 83 92 L99 112" stroke="#f5f3ee" stroke-width="2.2" stroke-linecap="square"/>
+            <line x1="118" y1="86" x2="148" y2="86" stroke="rgba(245,243,238,0.35)" stroke-width="1" stroke-dasharray="3 3"/>
+            <rect x="148" y="34" width="138" height="28" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <rect x="148" y="72" width="138" height="28" stroke="rgba(245,243,238,0.52)" stroke-width="1" fill="rgba(245,243,238,0.04)"/>
+            <rect x="148" y="110" width="138" height="28" stroke="rgba(245,243,238,0.22)" stroke-width="1"/>
+            <line x1="160" y1="48" x2="236" y2="48" stroke="rgba(245,243,238,0.45)" stroke-width="1.5"/>
+            <line x1="160" y1="86" x2="254" y2="86" stroke="#f5f3ee" stroke-width="1.5"/>
+            <line x1="160" y1="124" x2="220" y2="124" stroke="rgba(245,243,238,0.3)" stroke-width="1.5"/>
+            <circle cx="272" cy="86" r="3" fill="#34d399"/>
+          </svg>
+        `;
+      case "tw-dict":
+        return `
+          <svg class="ai-schematic-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="108" y="18" width="104" height="140" rx="10" stroke="rgba(245,243,238,0.42)" stroke-width="1.2" fill="rgba(255,255,255,0.02)"/>
+            <rect x="122" y="34" width="76" height="14" stroke="rgba(245,243,238,0.28)" stroke-width="1"/>
+            <rect x="128" y="58" width="64" height="64" stroke="rgba(245,243,238,0.45)" stroke-width="1"/>
+            <line x1="160" y1="58" x2="160" y2="122" stroke="rgba(245,243,238,0.16)" stroke-width="1" stroke-dasharray="2 3"/>
+            <line x1="128" y1="90" x2="192" y2="90" stroke="rgba(245,243,238,0.16)" stroke-width="1" stroke-dasharray="2 3"/>
+            <text x="160" y="102" text-anchor="middle" fill="#f5f3ee" font-size="34" font-family="'Noto Serif TC', serif" font-weight="300">詞</text>
+            <line x1="126" y1="136" x2="176" y2="136" stroke="rgba(245,243,238,0.45)" stroke-width="1.2"/>
+            <line x1="126" y1="145" x2="162" y2="145" stroke="rgba(245,243,238,0.24)" stroke-width="1.2"/>
+            <circle cx="188" cy="140" r="5" stroke="rgba(245,243,238,0.5)" stroke-width="1"/>
+            <polygon points="187,138 191,140 187,142" fill="#f5f3ee"/>
+          </svg>
+        `;
+      case "dashboard":
+        return `
+          <svg class="ai-schematic-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="24" y="24" width="272" height="128" stroke="rgba(245,243,238,0.26)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+            <line x1="24" y1="48" x2="296" y2="48" stroke="rgba(245,243,238,0.16)" stroke-width="1"/>
+            <circle cx="38" cy="36" r="2.5" fill="#34d399"/>
+            <line x1="48" y1="36" x2="108" y2="36" stroke="rgba(245,243,238,0.42)" stroke-width="1.2"/>
+            <polyline points="38,118 68,106 96,112 126,84 156,94 186,70 216,80 246,64 282,72" stroke="#f5f3ee" stroke-width="1.4" fill="none"/>
+            <line x1="38" y1="126" x2="282" y2="126" stroke="rgba(245,243,238,0.16)" stroke-width="1"/>
+            <rect x="38" y="134" width="54" height="6" fill="rgba(245,243,238,0.42)"/>
+            <rect x="104" y="134" width="38" height="6" fill="rgba(245,243,238,0.24)"/>
+            <rect x="154" y="134" width="64" height="6" fill="rgba(52,211,153,0.55)"/>
+          </svg>
+        `;
+      case "dump":
+      default:
+        return `
+          <svg class="ai-schematic-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="26" y="48" width="68" height="80" stroke="rgba(245,243,238,0.34)" stroke-width="1"/>
+            <text x="60" y="84" text-anchor="middle" fill="rgba(245,243,238,0.68)" font-size="9" font-family="Inter, sans-serif" letter-spacing="1">v1.0</text>
+            <text x="60" y="99" text-anchor="middle" fill="rgba(245,243,238,0.36)" font-size="7.5" font-family="Inter, sans-serif" letter-spacing="1">BASE APK</text>
+            <line x1="94" y1="88" x2="122" y2="88" stroke="rgba(245,243,238,0.35)" stroke-width="1"/>
+            <rect x="122" y="64" width="76" height="48" stroke="#e5a93c" stroke-width="1.2" fill="rgba(229,169,60,0.06)"/>
+            <text x="160" y="85" text-anchor="middle" fill="#e5a93c" font-size="9.5" font-family="Inter, sans-serif" letter-spacing="1.2">Δ PATCH</text>
+            <text x="160" y="99" text-anchor="middle" fill="rgba(229,169,60,0.7)" font-size="7" font-family="Inter, sans-serif" letter-spacing="0.8">HDIFFPATCH</text>
+            <line x1="198" y1="88" x2="226" y2="88" stroke="rgba(245,243,238,0.35)" stroke-width="1"/>
+            <rect x="226" y="48" width="68" height="80" stroke="#f5f3ee" stroke-width="1.2" fill="rgba(245,243,238,0.04)"/>
+            <text x="260" y="84" text-anchor="middle" fill="#f5f3ee" font-size="9" font-family="Inter, sans-serif" letter-spacing="1">v1.1</text>
+            <text x="260" y="99" text-anchor="middle" fill="rgba(245,243,238,0.5)" font-size="7.5" font-family="Inter, sans-serif" letter-spacing="1">PATCHED</text>
+          </svg>
+        `;
+    }
+  }
+
+  function updateAiSectionHeight(count) {
+    const section = $("#ai");
+    if (!section) return;
+    if (isMobileCoverflow()) {
+      section.style.minHeight = "";
+      return;
+    }
+    const steps = Math.max(count - 1, 0);
+    section.style.minHeight = `${100 + steps * 68}vh`;
+  }
+
+  function updateAiTransforms(activePos) {
+    const gallery = $("#ai-gallery");
+    if (!gallery || !data.aiProjects) return;
+
+    const items = Array.from(gallery.querySelectorAll(".coverflow-item"));
+    const count = items.length;
+    if (count === 0) return;
+
+    const clamped = Math.min(Math.max(activePos, 0), Math.max(count - 1, 0));
+    aiProgress = clamped;
+    const focusedIdx = Math.round(clamped);
+
+    const mobile = isMobileCoverflow();
+    const spacingX = mobile
+      ? Math.min(window.innerWidth * 0.62, 285)
+      : Math.min(window.innerWidth * 0.30, 440);
+    const reduced = prefersReducedMotion.matches;
+
+    items.forEach((el, idx) => {
+      const delta = idx - clamped;
+      const absDelta = Math.abs(delta);
+      const isFocused = idx === focusedIdx && absDelta < 0.48;
+
+      const scale = Math.max(0.54, 1.06 - absDelta * 0.28);
+      const translateX = delta * spacingX - (delta < 0 ? Math.min(absDelta * 26, 70) : 0);
+      const translateZ = -absDelta * (mobile ? 130 : 210);
+      const rotateY = reduced ? 0 : Math.max(-42, Math.min(42, -delta * 26));
+      const opacity = absDelta >= 2.1 ? 0 : Math.pow(Math.max(0, 1 - absDelta / 2.1), 2.4);
+
+      el.style.transform = `translate3d(calc(-50% + ${translateX.toFixed(1)}px), -50%, ${translateZ.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(4)})`;
+      el.style.opacity = opacity.toFixed(3);
+      el.style.zIndex = String(Math.round(50 - absDelta * 10));
+      el.classList.toggle("is-focused", isFocused);
+    });
+
+    const captionStack = $("#ai-caption-stack");
+    if (captionStack) {
+      const slides = Array.from(captionStack.querySelectorAll(".design-caption-slide"));
+      slides.forEach((slide, idx) => {
+        const absDelta = Math.abs(idx - clamped);
+        const slideOpacity = Math.max(0, 1 - absDelta * 1.55);
+        const isActive = idx === focusedIdx && absDelta < 0.48;
+
+        slide.style.opacity = slideOpacity.toFixed(3);
+        slide.classList.toggle("is-active", isActive);
+        slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+      });
+    }
+  }
+
+  function scrollToAiIndex(targetIndex) {
+    if (!data.aiProjects) return;
+    const count = data.aiProjects.projects.length;
+    if (count === 0) return;
+    const clamped = Math.min(Math.max(targetIndex, 0), count - 1);
+
+    if (isMobileCoverflow() || count === 1) {
+      mobileAiIndex = clamped;
+      updateAiTransforms(clamped);
+      return;
+    }
+
+    const section = $("#ai");
+    if (!section) return;
+    const sectionTop = section.offsetTop;
+    const scrollable = Math.max(section.offsetHeight - window.innerHeight, 1);
+    const targetScrollY = sectionTop + (clamped / (count - 1)) * scrollable;
+
+    window.scrollTo({
+      top: targetScrollY,
+      behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+    });
+  }
+
+  function syncAiWithScroll() {
+    if (!data.aiProjects) return;
+    const count = data.aiProjects.projects.length;
+    if (count <= 1) {
+      updateAiTransforms(0);
+      return;
+    }
+    if (isMobileCoverflow()) {
+      updateAiTransforms(mobileAiIndex);
+      return;
+    }
+
+    const section = $("#ai");
+    if (!section) return;
+    const rect = section.getBoundingClientRect();
+    const scrollable = Math.max(section.offsetHeight - window.innerHeight, 1);
+    const progress = Math.min(Math.max(-rect.top / scrollable, 0), 1);
+    updateAiTransforms(progress * (count - 1));
+  }
+
+  function renderAiSection(preserveIndex) {
+    if (!data.aiProjects) return;
+    const heading = $("#ai-heading");
+    const intro = $("#ai-intro");
+    const gallery = $("#ai-gallery");
+    const captionStack = $("#ai-caption-stack");
+    if (heading) heading.textContent = data.aiProjects.heading;
+    if (intro) intro.textContent = data.aiProjects.intro || "";
+    if (!gallery) return;
+
+    const projects = data.aiProjects.projects || [];
+    const totalStr = String(projects.length).padStart(2, "0");
+    if (!preserveIndex) mobileAiIndex = 0;
+    updateAiSectionHeight(projects.length);
+
+    gallery.innerHTML = projects
+      .map(
+        (proj, idx) => `
+          <figure class="coverflow-item ai-item${proj.highlighted ? " is-highlighted" : ""}" data-index="${idx}">
+            <button
+              type="button"
+              class="design-trigger ai-trigger"
+              data-index="${idx}"
+              aria-label="${escapeHtml(proj.title)}"
+            >
+              <div class="ai-plate${proj.highlighted ? " is-highlighted" : ""}">
+                <div class="ai-plate-head">
+                  <span class="ai-plate-num">${escapeHtml(proj.number)} / ${totalStr}</span>
+                  <span class="ai-plate-tag${proj.highlighted ? " is-highlighted" : ""}">${escapeHtml(proj.plateTag || proj.year)}</span>
+                </div>
+
+                <div class="ai-plate-schematic">
+                  ${renderAiSchematic(proj.schematic)}
+                </div>
+
+                <div class="ai-plate-body">
+                  <p class="ai-plate-cat">${escapeHtml(proj.category)}</p>
+                  <h3 class="ai-plate-title">${escapeHtml(proj.title)}</h3>
+                  <ul class="ai-plate-caps">
+                    ${(proj.capabilities || [])
+                      .map((cap) => `<li>${escapeHtml(cap)}</li>`)
+                      .join("")}
+                  </ul>
+                  <p class="ai-plate-stack">${escapeHtml(proj.stack || "")}</p>
+                </div>
+              </div>
+            </button>
+          </figure>
+        `
+      )
+      .join("");
+
+    if (captionStack) {
+      captionStack.innerHTML = projects
+        .map((proj, idx) => {
+          const linksHtml =
+            Array.isArray(proj.links) && proj.links.length > 0
+              ? `<div class="ai-slide-links">${proj.links
+                  .map(
+                    (lnk) =>
+                      `<a class="ai-slide-link" href="${escapeHtml(lnk.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lnk.label)} ↗</a>`
+                  )
+                  .join("")}</div>`
+              : "";
+          return `
+            <article class="design-caption-slide ai-caption-slide${proj.highlighted ? " is-highlighted" : ""}" data-index="${idx}" aria-hidden="${idx !== 0}">
+              <p class="ai-slide-badge${proj.highlighted ? " is-highlighted" : ""}">${escapeHtml(proj.badge || proj.category)}</p>
+              <h3 class="design-slide-title">${escapeHtml(proj.title)}</h3>
+              <p class="design-slide-desc">${escapeHtml(proj.summary)}</p>
+              <p class="ai-slide-stack">${escapeHtml(proj.stack || "")}</p>
+              ${linksHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    gallery.querySelectorAll(".ai-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-index"));
+        if (Math.abs(idx - aiProgress) >= 0.25) {
+          scrollToAiIndex(idx);
+        }
+      });
+    });
+
+    syncAiWithScroll();
+  }
+
   function syncLensCollageWithScroll() {
     const section = $("#about");
     const grid = $("#lens-grid");
@@ -1676,6 +1991,7 @@
     const aboutHeading = $("#about-heading");
     if (aboutHeading && data.photography) aboutHeading.textContent = data.photography.heading;
 
+    renderAiSection(true);
     renderContactSection();
 
     if (projectModal && projectModal.classList.contains("is-open") && currentProjectIndex >= 0) {
@@ -1687,6 +2003,7 @@
     syncCocardWithScroll();
     syncLogoWithScroll();
     syncLensCollageWithScroll();
+    syncAiWithScroll();
   }
 
   function initLanguageSwitcher() {
@@ -1709,7 +2026,7 @@
     const heroCopy = $("#hero-copy");
     const heroBottomBar = $("#hero-bottom-bar");
     const navLinks = $$(".nav-link");
-    const sections = ["#home", "#work", "#about", "#contact"]
+    const sections = ["#home", "#work", "#about", "#ai", "#contact"]
       .map((id) => $(id))
       .filter(Boolean);
 
@@ -1773,6 +2090,7 @@
         syncCocardWithScroll();
         syncLogoWithScroll();
         syncLensCollageWithScroll();
+        syncAiWithScroll();
 
         ticking = false;
       });
@@ -1793,6 +2111,10 @@
           syncLogoWithScroll();
         }
         syncLensCollageWithScroll();
+        if (data.aiProjects) {
+          updateAiSectionHeight(data.aiProjects.projects.length);
+          syncAiWithScroll();
+        }
       },
       { passive: true }
     );
@@ -1999,6 +2321,29 @@
       );
     }
 
+    const aiViewport = $("#ai-viewport");
+    if (aiViewport && data.aiProjects) {
+      let aiTouchStartX = 0;
+      aiViewport.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches && e.touches[0]) aiTouchStartX = e.touches[0].clientX;
+        },
+        { passive: true }
+      );
+      aiViewport.addEventListener(
+        "touchend",
+        (e) => {
+          if (!isMobileCoverflow() || !e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - aiTouchStartX;
+          if (Math.abs(dx) > 40) {
+            scrollToAiIndex(Math.round(aiProgress) + (dx < 0 ? 1 : -1));
+          }
+        },
+        { passive: true }
+      );
+    }
+
     const topBtn = $("#back-to-top");
     if (topBtn) {
       topBtn.addEventListener("click", () => {
@@ -2155,6 +2500,7 @@
       syncCocardWithScroll();
       syncLogoWithScroll();
       syncLensCollageWithScroll();
+      syncAiWithScroll();
 
       window.requestAnimationFrame(() => {
         setTimeout(() => {
@@ -2220,6 +2566,7 @@
     renderEventIdentitySection();
     renderAboutSection();
     renderEventPhotographySection();
+    renderAiSection();
     renderContactSection();
     initLanguageSwitcher();
     initHeaderAndScroll();
