@@ -1760,6 +1760,7 @@
   function initPreloader() {
     const overlay = $("#site-preloader");
     if (!overlay) {
+      document.documentElement.classList.remove("is-preloading");
       document.body.classList.remove("is-preloading");
       return;
     }
@@ -1767,7 +1768,21 @@
     const fillEl = $("#preloader-fill");
     const percentEl = $("#preloader-percent");
     const statusEl = $("#preloader-status");
-    const skipBtn = $("#preloader-skip");
+
+    // Lock scroll strictly across wheel, touch, and keyboard until 100% loaded
+    window.scrollTo(0, 0);
+    const preventScroll = (e) => e.preventDefault();
+    const preventKeyScroll = (e) => {
+      if (
+        ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Space", "Home", "End"].includes(e.code) ||
+        e.key === " "
+      ) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("wheel", preventScroll, { passive: false });
+    window.addEventListener("touchmove", preventScroll, { passive: false });
+    window.addEventListener("keydown", preventKeyScroll, { passive: false });
 
     const urls = collectPortfolioImageUrls();
     const total = urls.length;
@@ -1783,19 +1798,17 @@
         statusEl.textContent =
           loaded >= total
             ? "Ready"
-            : `Loading graphics · ${loaded} / ${total}`;
+            : `Downloading assets · ${loaded} / ${total}`;
       }
     };
 
     const finish = () => {
       if (finished) return;
       finished = true;
-      clearTimeout(skipTimer);
-      clearTimeout(safetyTimer);
       loaded = total;
       updateUI();
 
-      // Re-sync all scroll-driven stages now that image dimensions are decoded
+      // Re-sync all scroll-driven stages now that every graphic is decoded
       syncCoverflowWithScroll();
       syncCocardWithScroll();
       syncLogoWithScroll();
@@ -1803,6 +1816,11 @@
 
       window.requestAnimationFrame(() => {
         setTimeout(() => {
+          window.scrollTo(0, 0);
+          window.removeEventListener("wheel", preventScroll);
+          window.removeEventListener("touchmove", preventScroll);
+          window.removeEventListener("keydown", preventKeyScroll);
+          document.documentElement.classList.remove("is-preloading");
           document.body.classList.remove("is-preloading");
           overlay.classList.add("is-done");
           setTimeout(() => {
@@ -1812,18 +1830,6 @@
       });
     };
 
-    if (skipBtn) {
-      skipBtn.addEventListener("click", finish);
-    }
-
-    // Reveal subtle skip button if loading takes > 5s on a slow connection
-    const skipTimer = setTimeout(() => {
-      if (!finished && skipBtn) skipBtn.hidden = false;
-    }, 5000);
-
-    // Hard safety cap (25s) so visitors on spotty mobile networks are never stuck
-    const safetyTimer = setTimeout(finish, 25000);
-
     if (total === 0) {
       finish();
       return;
@@ -1831,12 +1837,11 @@
 
     updateUI();
 
-    // Concurrency pool (10 parallel downloads) for smooth, non-blocking preloading
     const CONCURRENCY = 10;
     let cursor = 0;
 
     function worker() {
-      if (finished || cursor >= total) return Promise.resolve();
+      if (cursor >= total) return Promise.resolve();
       const src = urls[cursor++];
       return preloadSingleImage(src).then(() => {
         loaded += 1;
