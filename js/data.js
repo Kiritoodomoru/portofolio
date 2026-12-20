@@ -234,7 +234,7 @@ window.PORTFOLIO_DATA = {
         category: "Performance Motorcycle Parts",
         year: "2026",
         image: "assets/logos/logo-witch.png",
-        bgImage: "assets/logos/bg-witch.jpg?v=4",
+        bgImage: "assets/logos/bg-witch.jpg?v=5",
         width: 900,
         height: 347,
         alt: "WTCH cyan and charcoal custom motorsport lettering logo",
