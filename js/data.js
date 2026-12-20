@@ -817,7 +817,7 @@ window.PORTFOLIO_DATA = {
         plateTag: "YOU ARE HERE",
         schematic: "portfolio",
         summary:
-          "You are looking at it. Designed and engineered end-to-end with AI-assisted iteration—zero frontend frameworks, custom scroll-driven 3D cover-flow physics, flush justified masonry math, and instant EN / 繁中 localization.",
+          "You are looking at it—this website itself was built with AI-assisted engineering. Designed and coded end-to-end with zero frontend frameworks, custom scroll-driven 3D cover-flow physics, flush justified masonry math, and instant EN / 繁中 localization.",
         capabilities: [
           "Scroll-driven 3D cover-flow stages & flip cards",
           "Zero-crop justified masonry & 2:1 flush photo grids",
@@ -842,7 +842,7 @@ window.PORTFOLIO_DATA = {
         plateTag: "11-VIDEO SERIES",
         schematic: "video-pipeline",
         summary:
-          "A reproducible 3-stage code pipeline producing an 11-video Indonesian engineering mechanics explainer series without generative video AI—turning raw scripts into timed TTS audio, continuous Three.js 3D stress meshes, and 1080p renders.",
+          "A reproducible 3-stage Remotion + Three.js code pipeline producing an 11-video Indonesian engineering mechanics explainer series without generative video AI—turning raw scripts into timed TTS audio, continuous 3D stress meshes, and 1080p renders.",
         capabilities: [
           "Script-to-speech with word-level timeline.json sync",
           "Procedural Three.js & React Three Fiber 3D meshes",
@@ -862,7 +862,7 @@ window.PORTFOLIO_DATA = {
         plateTag: "958+ ENTRIES",
         schematic: "radon",
         summary:
-          "A Rust-backed Traditional Mandarin vocabulary database and web app ingesting 47 study documents (~958+ entries), auditing Pinyin consistency, and running resumable staged 'brain sync' assessments hosted on a private homelab server.",
+          "A self-hosted Rust-core Traditional Mandarin vocabulary database and web app ingesting 47 study documents (~958+ entries), auditing Pinyin consistency, and running resumable staged 'brain sync' assessments on a private homelab server.",
         capabilities: [
           "Rust core indexing 47 ingested textbook documents",
           "Staged 'brain sync' tests with persistent session state",
@@ -902,7 +902,7 @@ window.PORTFOLIO_DATA = {
         plateTag: "LIVE TELEMETRY",
         schematic: "dashboard",
         summary:
-          "A lightweight self-hosted monitoring dashboard built for repurposed LAN servers over Tailscale, delivering responsive live CPU, memory, thermal, and storage telemetry in a zero-bloat dark interface.",
+          "A lightweight self-hosted homelab monitoring dashboard built for repurposed LAN servers over Tailscale, delivering real-time CPU, memory, thermal, and storage telemetry in a zero-bloat dark interface.",
         capabilities: [
           "Low-latency system & thermal telemetry charts",
           "Optimized Vite production bundle for low-power hardware",
@@ -927,7 +927,7 @@ window.PORTFOLIO_DATA = {
         plateTag: "DELTA APK",
         schematic: "dump",
         summary:
-          "A self-hosted Android application engineered with an automated background binary differential APK update pipeline—applying compact native HDiffPatch deltas via JNI and WorkManager instead of redownloading full APKs.",
+          "A self-hosted Android application engineered with a native JNI HDiffPatch binary-differential APK update pipeline—applying compact deltas in the background via WorkManager instead of redownloading full APKs.",
         capabilities: [
           "Native libhpatchz.so binary patching via Android JNI",
           "Scheduled background delta updates via WorkManager",

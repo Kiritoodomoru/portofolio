@@ -279,7 +279,7 @@ window.PORTFOLIO_I18N = {
           category: "程式碼驅動 3D 動態圖像",
           badge: "三階段 REMOTION + THREE.JS",
           plateTag: "11 支教學系列",
-          summary: "不依賴生成式影片 AI 的三階段程式碼製片管線，完成 11 支印尼語工程力學解說系列——從講稿自動生成精準字詞時間軸語音、連續 Three.js 3D 應力模型，並批次算圖輸出 1080p 影片。",
+          summary: "不依賴生成式影片 AI 的三階段 Remotion + Three.js 程式碼製片管線，完成 11 支印尼語工程力學解說系列——從講稿自動生成精準字詞時間軸語音、連續 3D 應力模型，並批次算圖輸出 1080p 影片。",
           capabilities: [
             "講稿轉語音並自動對齊字詞級 timeline.json",
             "以 Three.js 與 React Three Fiber 建構連續 3D 模型",

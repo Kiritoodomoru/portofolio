@@ -1186,7 +1186,6 @@
     if (!gallery) return;
 
     const projects = data.aiProjects.projects || [];
-    const totalStr = String(projects.length).padStart(2, "0");
     if (!preserveIndex) mobileAiIndex = 0;
     updateAiSectionHeight(projects.length);
 
@@ -1202,7 +1201,6 @@
             >
               <div class="ai-plate${proj.highlighted ? " is-highlighted" : ""}">
                 <div class="ai-plate-head">
-                  <span class="ai-plate-num">${escapeHtml(proj.number)} / ${totalStr}</span>
                   <span class="ai-plate-tag${proj.highlighted ? " is-highlighted" : ""}">${escapeHtml(proj.plateTag || proj.year)}</span>
                 </div>
 
@@ -1241,7 +1239,6 @@
               : "";
           return `
             <article class="design-caption-slide ai-caption-slide${proj.highlighted ? " is-highlighted" : ""}" data-index="${idx}" aria-hidden="${idx !== 0}">
-              <p class="ai-slide-badge${proj.highlighted ? " is-highlighted" : ""}">${escapeHtml(proj.badge || proj.category)}</p>
               <h3 class="design-slide-title">${escapeHtml(proj.title)}</h3>
               <p class="design-slide-desc">${escapeHtml(proj.summary)}</p>
               <p class="ai-slide-stack">${escapeHtml(proj.stack || "")}</p>
