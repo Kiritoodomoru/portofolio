@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAFA HUANG | 黃勇辰 — Graphic Design, Photography &amp; Film</title>
+    <meta
+      name="description"
+      content="Minimalist editorial creative portfolio showcasing graphic design, photography, and filmmaking."
+    />
+
+    <!-- Editorial Serif, Traditional Chinese Serif, and Clean Sans-Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/styles.css?v=20261219-14" />
+  </head>
+  <body>
+    <!-- Minimal Fixed Navigation -->
+    <header class="site-header" id="site-header">
+      <div class="container nav-inner">
+        <a href="#home" class="brand-mark" data-brand-name>FAFA HUANG | 黃勇辰</a>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="#home" class="nav-link is-active">Home</a></li>
+            <li><a href="#work" class="nav-link">Work</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+          </ul>
+        </nav>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          id="mobile-menu-open"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- Minimal Mobile Overlay Menu -->
+    <div
+      class="mobile-menu"
+      id="mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile navigation"
+      aria-hidden="true"
+    >
+      <div class="mobile-menu-header">
+        <span class="brand-mark" data-brand-name>FAFA HUANG | 黃勇辰</span>
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          id="mobile-menu-close"
+          style="display: inline-flex"
+        >
+          Close
+        </button>
+      </div>
+
+      <nav class="mobile-menu-nav" aria-label="Mobile menu links">
+        <a href="#home" class="mobile-menu-link">
+          <span>Home</span>
+        </a>
+        <a href="#work" class="mobile-menu-link">
+          <span>Work</span>
+        </a>
+        <a href="#about" class="mobile-menu-link">
+          <span>About</span>
+        </a>
+        <a href="#film" class="mobile-menu-link">
+          <span>Film</span>
+        </a>
+        <a href="#contact" class="mobile-menu-link">
+          <span>Contact</span>
+        </a>
+      </nav>
+
+      <div class="mobile-menu-footer" id="mobile-menu-location">
+        FAFA HUANG | 黃勇辰 · City, Country
+      </div>
+    </div>
+
+    <main>
+      <!-- SECTION 01 — HERO / INTRODUCTION -->
+      <section class="hero" id="home" aria-label="Introduction">
+        <div class="hero-media" id="hero-media">
+          <img
+            id="hero-img"
+            class="hero-img"
+            src="assets/hero/hero-landscape.jpg"
+            alt="Hero landscape photograph placeholder"
+            width="1920"
+            height="1280"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="container hero-content">
+          <div class="hero-copy" id="hero-copy">
+            <h1 class="hero-greeting" id="hero-greeting">你好</h1>
+            <div class="hero-rule" aria-hidden="true"></div>
+            <p class="hero-intro" id="hero-intro"></p>
+            <ul class="hero-disciplines" id="hero-disciplines"></ul>
+          </div>
+        </div>
+
+        <div class="hero-bottom-bar" id="hero-bottom-bar">
+          <div class="container hero-bottom-inner">
+            <a href="#work" class="scroll-indicator" aria-label="Scroll to selected work">
+              <span class="scroll-line" aria-hidden="true"></span>
+              <span>Scroll</span>
+            </a>
+            <p class="hero-plate-credit" id="hero-plate-credit"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Relocated Graphic Design Title Between Hero & Cover Flow -->
+      <div class="hero-to-design-transition" id="hero-transition">
+        <div class="container design-interlude-inner">
+          <h2 class="section-heading design-interlude-heading" id="design-heading">Graphic Design</h2>
+        </div>
+      </div>
+
+      <!-- SECTION 02 — GRAPHIC DESIGN (Scroll-Driven 3D Cover Flow) -->
+      <section
+        class="section-design"
+        id="work"
+        aria-labelledby="design-heading"
+      >
+        <div class="design-sticky-stage" id="design-sticky-stage">
+          <!-- Full-width 3D Cover Flow track (focused on right, passing behind left text) -->
+          <div
+            class="coverflow-viewport"
+            id="coverflow-viewport"
+            aria-label="Graphic design 3D cover flow gallery"
+          >
+            <div class="coverflow-stage" id="design-gallery"></div>
+          </div>
+
+          <!-- Editorial Left Overlay Panel (individual project description synced to scroll speed) -->
+          <div class="container design-overlay-container">
+            <aside class="design-sidebar" aria-live="polite">
+              <div class="design-caption-stack" id="design-caption-stack"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02B — CO-CARD SHOWCASE (Mirrored: 3D Rotating Front & Back Left, Fixed Text Right) -->
+      <section
+        class="section-cocard"
+        id="cocards"
+        aria-label="Co-Card Design Showcase"
+      >
+        <div class="cocard-sticky-stage" id="cocard-sticky-stage">
+          <!-- Full-width 3D Co-Card Stage (focused on left, receding behind right text) -->
+          <div
+            class="cocard-viewport"
+            id="cocard-viewport"
+            aria-label="3D rotating co-card front and back gallery"
+          >
+            <div class="cocard-stage" id="cocard-gallery"></div>
+          </div>
+
+          <!-- Mirrored Right Editorial Text Panel (fixed in place, fading 1:1 with card change) -->
+          <div class="container cocard-overlay-container">
+            <aside class="cocard-sidebar" aria-live="polite">
+              <div class="cocard-caption-stack" id="cocard-caption-stack"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02C — LOGO MAKING (Same 3D Cover Flow Setup + Semi-Transparent Real-Life Photo Background) -->
+      <section
+        class="section-logos"
+        id="logos"
+        aria-label="Logo Design Showcase"
+      >
+        <div class="logo-sticky-stage" id="logo-sticky-stage">
+          <!-- Full-bleed semi-transparent real-life application photo background -->
+          <div class="logo-bg-stack" id="logo-bg-stack" aria-hidden="true"></div>
+          <div class="logo-bg-feather" aria-hidden="true"></div>
+
+          <!-- Full-width 3D Logo Cover Flow track (focused on right, passing behind left text) -->
+          <div
+            class="coverflow-viewport logo-viewport"
+            id="logo-viewport"
+            aria-label="Logo design 3D cover flow gallery"
+          >
+            <div class="coverflow-stage" id="logo-gallery"></div>
+          </div>
+
+          <!-- Left Editorial Overlay Panel (fixed in place, fading 1:1 with scroll speed) -->
+          <div class="container design-overlay-container">
+            <aside class="design-sidebar" aria-live="polite">
+              <div class="design-caption-stack" id="logo-caption-stack"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- SECTION 02D — BANNERS & FLYERS (Loose Unregulated Editorial Gallery Wall) -->
+      <section
+        class="section-banners-flyers"
+        id="banners-flyers"
+        aria-labelledby="banners-flyers-heading"
+      >
+        <div class="container">
+          <header class="bf-header" data-reveal>
+            <h2 class="section-heading bf-heading" id="banners-flyers-heading">
+              Banners &amp; Flyers
+            </h2>
+          </header>
+
+          <div class="bf-loose-wall" id="bf-loose-wall"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 02D — EVENT VISUAL IDENTITY (Complete Cohesive Event Graphic System) -->
+      <section
+        class="section-event-identity"
+        id="event-identity"
+        aria-labelledby="event-identity-heading"
+      >
+        <div class="container">
+          <header class="event-identity-header" data-reveal>
+            <div class="event-identity-title-col">
+              <h2 class="section-heading event-identity-heading" id="event-identity-heading">
+                Event Visual Identity
+              </h2>
+              <p class="event-identity-meta" id="event-identity-meta"></p>
+            </div>
+          </header>
+
+          <div class="event-spread" id="event-spread"></div>
+        </div>
+      </section>
+
+      <!-- Relocated Behind the Lens Title Between Logo Making & Photo Collage -->
+      <div class="lens-interlude" id="lens-interlude">
+        <div class="container design-interlude-inner">
+          <h2 class="section-heading design-interlude-heading" id="about-heading">Behind the Lens</h2>
+        </div>
+      </div>
+
+      <!-- SECTION 03 — BEHIND THE LENS (3-Column Scroll-Driven Opposite-Direction Collage) -->
+      <section
+        class="section-lens"
+        id="about"
+        aria-labelledby="about-heading"
+      >
+        <div class="lens-sticky-stage" id="lens-sticky-stage">
+          <div class="container lens-viewport" id="lens-viewport">
+            <div class="lens-grid" id="lens-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shot With — Camera Brands Band -->
+      <div class="shot-with-band" aria-label="Cameras used">
+        <div class="container shot-with-inner">
+          <p class="shot-with-label">Shot With</p>
+          <ul class="shot-with-logos" aria-label="Camera brands">
+            <li class="shot-with-item"><svg class="shot-with-logo shot-with-logo--canon" viewBox="0 0 800 167.4" fill="currentColor" role="img" aria-label="Canon" xmlns="http://www.w3.org/2000/svg"><path d="m 130.62,151.03 c -37.195,0 -67.339,-30.16 -67.339,-67.362 0,-37.204 30.144,-67.335 67.339,-67.335 13.11,0 25.35,3.739 35.69,10.22 L 130.62,83.668 197.81,44.872 C 190.51,33.241 180.04,23.219 167.38,15.614 151.27,5.969 128.86,0 104.08,0 68.732,0 37.721,12.845 20.427,32.081 7.623,46.301 0,64.198 0,83.667 c 0,19.483 7.623,37.393 20.427,51.623 17.339,19.26 47.888,32.03 82.653,32.03 34.76,0 65.3,-12.78 82.65,-32.03 0.95,-1.06 1.87,-2.13 2.74,-3.24 l -2.62,-9.82 c -12.19,17.4 -32.38,28.8 -55.23,28.8"/><path d="m 353.38,163.27 -28.2,-105.2 c -4.53,-17 -20.01,-29.495 -38.44,-29.495 -4.78,0 -9.36,0.854 -13.61,2.4 l -60.71,22.076 62.44,0 10.67,39.848 C 275.18,83.991 261.7,78.571 246.94,78.571 c -29.31,0 -53.04,19.641 -53.04,43.869 0,24.23 23.73,43.9 53.04,43.9 21.1,0 39.76,-10.33 51.27,-26.2 l 6.19,23.13 48.98,0 m -86.02,-16.34 c -13.52,0 -24.48,-10.95 -24.48,-24.49 0,-13.52 10.96,-24.48 24.48,-24.48 13.52,0 24.49,10.96 24.49,24.48 0,13.54 -10.97,24.49 -24.49,24.49 z"/><path d="m 468.36,28.593 c -3.7,0 -7.2,0.818 -10.32,2.283 l -38.98,18.166 c -1.93,-11.604 -12.01,-20.449 -24.17,-20.449 -3.68,0 -7.19,0.818 -10.35,2.283 l -47.59,22.175 33.46,0 0,110.22 48.98,0 0,-97.958 c 0,-6.759 5.47,-12.261 12.25,-12.261 6.74,0 12.25,5.502 12.25,12.261 l 0,97.958 48.96,0 0,-110.22 c 0,-13.517 -10.97,-24.457 -24.49,-24.457"/><path d="m 775.52,28.593 c -3.71,0 -7.23,0.818 -10.4,2.283 l -38.94,18.166 c -1.92,-11.604 -12,-20.449 -24.16,-20.449 -3.68,0 -7.19,0.818 -10.36,2.283 l -47.57,22.175 33.45,0 0,110.22 48.97,0 0,-97.958 c 0,-6.759 5.48,-12.261 12.26,-12.261 6.76,0 12.23,5.502 12.23,12.261 l 0,97.958 49,0 0,-110.22 C 800,39.534 789.02,28.594 775.52,28.594"/><path d="m 652.01,97.959 c 0,38.311 -31.05,69.361 -69.35,69.361 -38.33,0 -69.4,-31.05 -69.4,-69.361 0,-38.301 31.07,-69.366 69.4,-69.366 38.3,0 69.35,31.066 69.35,69.366 M 585.53,49.645 c -2.18,-8.162 -10.57,-13.007 -18.73,-10.813 -8.15,2.185 -13.02,10.58 -10.83,18.741 l 23.79,88.697 c 2.2,8.17 10.57,13.01 18.73,10.85 8.16,-2.21 13.01,-10.6 10.82,-18.76 L 585.53,49.645 Z"/></svg></li>
+            <li class="shot-with-item"><svg class="shot-with-logo shot-with-logo--sony" viewBox="0 9.8 24 4.4" fill="currentColor" role="img" aria-label="Sony" xmlns="http://www.w3.org/2000/svg"><path d="M8.5505 9.8881c.921 0 1.6574.2303 2.2209.7423.3848.3485.5999.8454.5939 1.3665a1.9081 1.9081 0 0 1-.5939 1.3726c-.5272.4848-1.3483.7423-2.221.7423-.8725 0-1.6785-.2575-2.2148-.7423-.3908-.3485-.609-.8484-.603-1.3726 0-.518.2182-1.015.603-1.3665.5-.4545 1.3847-.7423 2.2149-.7423zm.003 3.6692c.4606 0 .8878-.1606 1.1878-.4575.2999-.2999.4332-.6605.4332-1.1029 0-.4242-.1484-.821-.4333-1.1029-.2938-.2908-.7332-.4545-1.1877-.4545s-.8938.1637-1.1907.4545c-.2848.2818-.4333.6787-.4333 1.103-.006.409.1485.806.4333 1.1029.2969.2939.7332.4575 1.1907.4575zm-4.8418-1.9665c.1605.0424.315.094.4666.1636a1.352 1.352 0 0 1 .3787.2576c.197.206.309.4817.306.7665a.9643.9643 0 0 1-.3787.7788 2.0662 2.0662 0 0 1-.709.3485 3.7231 3.7231 0 0 1-1.1938.1697c-.352 0-.5467-.0406-.8138-.0962l-.077-.016c-.294-.0666-.5817-.1575-.8575-.2787a.0695.0695 0 0 0-.0424-.0121c-.0454 0-.0818.0394-.0818.0848v.203H.1212v-1.4786h.5242a.7559.7559 0 0 0 .1363.418c.2121.2607.4394.3607.6575.4395.3666.1212.7514.1848 1.1362.1969.5526 0 .8756-.134.9455-.163l.009-.0037.0062-.0023c.0616-.0226.3119-.1143.3119-.3916 0-.2743-.2338-.334-.387-.373l-.022-.0058c-.1708-.046-.562-.0872-.9897-.1323l-.1526-.016c-.4848-.0515-.9696-.1273-1.1968-.1758-.4977-.1097-.6942-.2917-.816-.4045l-.0082-.0076A1.0192 1.0192 0 0 1 0 11.1608c0-.497.3394-.797.7575-.9817.4454-.2.9756-.288 1.4392-.288.8211.0031 1.4877.2697 1.727.394.097.0515.1455-.0121.1455-.0606v-.1484h.5272v1.2876h-.4727a.9056.9056 0 0 0-.2939-.4909 1.289 1.289 0 0 0-.297-.1787c-.3968-.1667-.821-.2515-1.2513-.2455-.4423 0-.8665.085-1.0786.2153-.1333.0818-.2.1848-.2.306 0 .1727.1454.2424.2182.2636.1967.0597.6328.103.972.1369.0736.0073.1426.0142.2036.0206.3272.0334 1.012.1243 1.315.2zm18.1673-.9966v-.4787H24v.4696h-.4757c-.1727 0-.2424.0334-.3727.1788l-1.4271 1.63a.098.098 0 0 0-.0182.0698v.7423a1.106 1.106 0 0 0 .0121.103.1496.1496 0 0 0 .1.0909.9368.9368 0 0 0 .1303.009h.4848v.4698h-2.5724v-.4697h.4606a.9343.9343 0 0 0 .1302-.0091.1627.1627 0 0 0 .1031-.091.5626.5626 0 0 0 .009-.1v-.7422c0-.0242 0-.0242-.0333-.0636a606.7592 606.7592 0 0 0-1.4119-1.6028c-.0758-.0788-.2061-.2061-.406-.2061h-.4576v-.4696h2.5876v.4696h-.3121c-.0697 0-.1182.0697-.0576.1455 0 0 .8696 1.0392.8787 1.0513.0091.0122.0152.0122.0273.003.0121-.009.8938-1.0453.8999-1.0543a.0912.0912 0 0 0-.0182-.1273.1095.1095 0 0 0-.0606-.0182zm-6.284-.0031h.4848c.2212 0 .2606.0848.2636.2909l.0273 1.5664-2.5815-2.324H11.944v.4697h.412c.297 0 .3182.1636.3182.309v2.2138c.0004.1285.0009.295-.1818.295h-.506v.4667h2.1634v-.4697h-.5273c-.212 0-.2211-.097-.2242-.303v-1.8816l2.9724 2.6511h.7575l-.0394-2.9966c.003-.218.0182-.2908.2424-.2908h.4726v-.4697H15.595Z"/></svg></li>
+            <li class="shot-with-item"><svg class="shot-with-logo shot-with-logo--fujifilm" viewBox="0 9.9 24 4.2" fill="currentColor" role="img" aria-label="Fujifilm" xmlns="http://www.w3.org/2000/svg"><path d="M18.288 10v3.129c0 .204.096.313.3.313h1.034v.352c0 .04-.028.068-.068.068h-1.672c-.518 0-.6-.284-.6-.544v-3.1c0-.148.056-.216.232-.216h.774m-1.916 0v3.656c0 .164-.068.204-.204.204h-.788v-3.655c0-.125.04-.205.216-.205h.776M0 10.532c0-.3 0-.53.49-.53h2.12v.366c0 .028-.012.054-.054.054H1.28c-.162 0-.244.083-.244.26v.979h1.496v.393c0 .04-.028.054-.056.054h-1.44v1.55c0 .15-.082.204-.246.204H0v-3.33m4.148-.531v2.95c0 .26.04.434.216.53.232.136.64.136.884 0 .164-.096.232-.244.232-.53v-2.76c0-.122.04-.19.218-.19h.774v2.853c0 .667-.42.94-.788 1.035a3.592 3.592 0 0 1-1.7 0c-.558-.164-.816-.49-.816-1.035v-2.663c0-.122.04-.204.19-.204h.79M22.872 10c-.19 0-.314.094-.354.272l-.626 2.663h-.014L21.212 10h-.884c-.176 0-.23.08-.23.23v3.644h.38c.054 0 .08-.026.08-.094v-3.06h.056l.802 3.14h.53c.204 0 .272-.08.328-.272l.72-2.868h.054v3.14h.708c.176 0 .244-.069.244-.23V10h-1.128m-11.708 2.093h-.992v1.767h.788c.136 0 .204-.04.204-.205v-1.562m-.054-.747c.04-.028.054-.056.054-.11V10h-.776c-.176 0-.216.08-.216.204v1.875l.938-.733m-3.4 2.216c.436-.055.572-.314.572-.695v-2.663c0-.164.08-.204.19-.204h.788v2.513c0 .612-.136.927-.49 1.198-.19.136-.516.3-1.25.3-.408 0-.6-.028-.626-.028-.04-.014-.054-.028-.054-.056v-.326c.204-.014.584 0 .87-.04M12.674 10c-.49 0-.49.244-.49.53v.992c0 .028-.014.028-.014.04l-.68.532h.694v1.766h.788c.164 0 .244-.054.244-.204v-1.562h1.442c.028 0 .054-.014.054-.056v-.394h-1.496v-.98c0-.176.082-.256.26-.256h1.278c.04 0 .054-.028.054-.056V10h-2.134"/></svg></li>
+            <li class="shot-with-item"><svg class="shot-with-logo shot-with-logo--samsung" viewBox="0 10.05 24 3.9" fill="currentColor" role="img" aria-label="Samsung" xmlns="http://www.w3.org/2000/svg"><path d="M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522"/></svg></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SECTION 04 — FILM & VIDEO -->
+      <section
+        class="section-film"
+        id="film"
+        aria-labelledby="film-heading"
+      >
+        <div class="container">
+          <div class="film-header reveal">
+            <h2 class="section-heading design-interlude-heading" id="film-heading">Film &amp; Video</h2>
+          </div>
+
+          <div class="film-list" id="film-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SECTION 05 — CONTACT / FOOTER -->
+    <footer
+      class="section-contact"
+      id="contact"
+      aria-labelledby="contact-heading"
+    >
+      <div class="container">
+        <h2 class="contact-heading reveal" id="contact-heading">
+          Let’s create something.
+        </h2>
+
+        <div class="contact-grid">
+          <div>
+            <p class="contact-note" id="contact-note"></p>
+            <div class="contact-email-wrap">
+              <a href="mailto:firdausfatiih@gmail.com" class="contact-email" id="contact-email">
+                <svg class="contact-icon contact-icon--mail" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+                <span id="contact-email-text">firdausfatiih@gmail.com</span>
+              </a>
+            </div>
+          </div>
+
+          <ul class="social-list" id="contact-socials" aria-label="Social links"></ul>
+        </div>
+
+        <div class="footer-bar">
+          <span id="footer-copyright">© 2026 FAFA HUANG | 黃勇辰</span>
+          <button type="button" class="back-to-top" id="back-to-top">
+            Back to top ↑
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Project Detail Lightbox Modal -->
+    <div
+      class="modal-backdrop"
+      id="project-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-topbar">
+          <p class="eyebrow" id="project-modal-eyebrow"></p>
+          <button type="button" class="modal-close-btn" id="project-modal-close">
+            Close ✕
+          </button>
+        </div>
+
+        <div class="project-modal-grid">
+          <div class="project-modal-media">
+            <img id="project-modal-img" src="" alt="" />
+          </div>
+
+          <div>
+            <h3 class="project-modal-title" id="project-modal-title"></h3>
+            <p class="project-modal-summary" id="project-modal-summary"></p>
+            <ul class="project-modal-details" id="project-modal-details"></ul>
+
+            <div class="project-modal-nav">
+              <button type="button" class="modal-nav-btn" id="project-modal-prev">
+                ← Previous
+              </button>
+              <button type="button" class="modal-nav-btn" id="project-modal-next">
+                Next →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focused Film Screening Modal -->
+    <div
+      class="modal-backdrop modal-backdrop--cinema"
+      id="video-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="video-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-topbar">
+          <p class="eyebrow" id="video-modal-eyebrow"></p>
+          <button type="button" class="modal-close-btn" id="video-modal-close">
+            Close ✕
+          </button>
+        </div>
+
+        <div class="video-stage" id="video-stage"></div>
+
+        <div class="video-modal-meta">
+          <div>
+            <h3 class="video-modal-title" id="video-modal-title"></h3>
+            <p class="video-modal-desc" id="video-modal-desc"></p>
+          </div>
+          <dl class="video-credits" id="video-modal-credits"></dl>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/data.js?v=20261219-14"></script>
+    <script src="js/app.js?v=20261219-14"></script>
+
+    <!-- Fullscreen Lightbox for Banners & Flyers -->
+    <div class="bf-lightbox" id="bf-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Artwork preview">
+      <button type="button" class="bf-lightbox-close" id="bf-lightbox-close" aria-label="Close preview">
+        Close
+      </button>
+      <figure class="bf-lightbox-figure">
+        <img id="bf-lightbox-img" src="" alt="" />
+      </figure>
+    </div>
+
+  </body>
+</html>
