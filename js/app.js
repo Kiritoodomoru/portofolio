@@ -118,9 +118,6 @@
       eventPhotography: rawData.eventPhotography
         ? Object.assign({}, rawData.eventPhotography, loc.eventPhotography || {})
         : null,
-      film: Object.assign({}, rawData.film, loc.film || {}, {
-        projects: mergeById(rawData.film.projects, loc.film && loc.film.projects),
-      }),
       contact: Object.assign({}, rawData.contact, loc.contact || {}),
     };
   }
@@ -1679,20 +1676,11 @@
     const aboutHeading = $("#about-heading");
     if (aboutHeading && data.photography) aboutHeading.textContent = data.photography.heading;
 
-    renderFilmSection(true);
     renderContactSection();
 
     if (projectModal && projectModal.classList.contains("is-open") && currentProjectIndex >= 0) {
       const proj = data.graphicDesign.projects[currentProjectIndex];
       if (proj) renderProjectModalContent(proj);
-    }
-
-    if (videoModal && videoModal.classList.contains("is-open") && activeFilm) {
-      const updatedFilm = data.film.projects.find((f) => f.id === activeFilm.id);
-      if (updatedFilm) {
-        activeFilm = updatedFilm;
-        renderVideoModalMeta(updatedFilm);
-      }
     }
 
     syncCoverflowWithScroll();
@@ -2232,7 +2220,6 @@
     renderEventIdentitySection();
     renderAboutSection();
     renderEventPhotographySection();
-    renderFilmSection();
     renderContactSection();
     initLanguageSwitcher();
     initHeaderAndScroll();

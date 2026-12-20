@@ -14,9 +14,9 @@
 window.PORTFOLIO_DATA = {
   site: {
     name: "FAFA HUANG | 黃勇辰",
-    title: "FAFA HUANG | 黃勇辰 — Graphic Design, Photography & Film",
+    title: "FAFA HUANG | 黃勇辰 — Graphic Design & Photography",
     description:
-      "Minimalist editorial portfolio showcasing graphic design, photography, and filmmaking.",
+      "Minimalist editorial portfolio showcasing graphic design and photography.",
     copyrightYear: "2026",
     location: "Taiwan",
   },
@@ -25,8 +25,8 @@ window.PORTFOLIO_DATA = {
     greeting: "你好",
     greetingAriaLabel: "Hello in Traditional Chinese",
     intro:
-      "Independent visual designer, photographer, and filmmaker focused on minimalist layout, visual storytelling, and brand direction.",
-    disciplines: ["Graphic Design", "Photography", "Film & Video"],
+      "Independent visual designer and photographer focused on minimalist layout, visual storytelling, and brand direction.",
+    disciplines: ["Graphic Design", "Photography"],
     image: "assets/hero/hero-landscape.jpg",
     imageAlt:
       "Landscape photograph by FAFA HUANG | 黃勇辰",
@@ -801,41 +801,10 @@ window.PORTFOLIO_DATA = {
     ],
   },
 
-  film: {
-    indexLabel: "04 / Film & Motion",
-    heading: "Film & Video",
-    intro:
-      "Short films and visual narratives crafted from cinematography through editorial pacing and color grading. Select a frame to watch in the screening room.",
-    projects: [
-      {
-        id: "film-01",
-        number: "01",
-        title: "Harmoni Santri: Antara Ilmu dan Ibadah",
-        role: "Editor · Videographer · Color Grader",
-        year: "2023",
-        duration: "05:49",
-        format: "16:9 · Short Film · HSN Kulon Progo 2023",
-        thumbnail: "https://i.ytimg.com/vi/s76UpQSTwCY/maxresdefault.jpg",
-        thumbnailAlt:
-          "Harmoni Santri: Antara Ilmu dan Ibadah — short film thumbnail for Lomba Video Pendek HSN Kab. Kulon Progo 2023",
-        description:
-          "Short film portraying the daily rhythm of boarding-school students balancing study and devotion—produced by Tim Multimedia SMAIT Abu Bakar Boarding School Kulon Progo for Lomba Video Pendek HSN Kab. Kulon Progo 2023.",
-        videoSrc: "",
-        embedUrl: "https://www.youtube.com/embed/s76UpQSTwCY?autoplay=1&rel=0",
-        credits: [
-          { label: "Role", value: "Editor, Videographer, Color Grader" },
-          { label: "Production", value: "Tim Multimedia SMAIT Abu Bakar Boarding School" },
-          { label: "Runtime", value: "05 min 49 sec" },
-          { label: "Event", value: "Lomba Video Pendek HSN Kulon Progo 2023" },
-        ],
-      },
-    ],
-  },
-
   contact: {
     heading: "Let’s create something.",
     note:
-      "Available for selected graphic design commissions, photography assignments, and film collaborations.",
+      "Available for selected graphic design commissions and photography assignments.",
     email: "firdausfatiih@gmail.com",
     socials: [
       { platform: "instagram", label: "@fiooey", ariaLabel: "Instagram @fiooey", href: "https://instagram.com/fiooey" },

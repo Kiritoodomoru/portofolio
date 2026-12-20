@@ -82,16 +82,16 @@ window.PORTFOLIO_I18N = {
 
   "zh-TW": {
     site: {
-      title: "FAFA HUANG | 黃勇辰 — 平面設計、攝影與影像製作",
-      description: "極簡編輯風格個人作品集，呈現平面設計、攝影與影像創作。",
+      title: "FAFA HUANG | 黃勇辰 — 平面設計與攝影",
+      description: "極簡編輯風格個人作品集，呈現平面設計與攝影創作。",
       location: "台灣",
     },
 
     hero: {
       greeting: "你好",
       greetingAriaLabel: "繁體中文問候語：你好",
-      intro: "獨立視覺設計師、攝影師與影像創作者，專注於極簡克制的版面構成、光影敘事與品牌視覺統籌。",
-      disciplines: ["平面設計", "攝影作品", "影像製作"],
+      intro: "獨立視覺設計師與攝影師，專注於極簡克制的版面構成、光影敘事與品牌視覺統籌。",
+      disciplines: ["平面設計", "攝影作品"],
       plateCaption: "攝影 · FAFA HUANG | 黃勇辰",
     },
 
@@ -250,27 +250,9 @@ window.PORTFOLIO_I18N = {
       heading: "鏡頭背後",
     },
 
-    film: {
-      heading: "影像作品",
-      projects: {
-        "film-01": {
-          title: "Harmoni Santri: Antara Ilmu dan Ibadah",
-          role: "剪輯 · 攝影 · 調色",
-          format: "16:9 · 短片 · 2023 年庫倫普羅戈縣全國聖徒日短片競賽",
-          description: "記錄寄宿學校學生在求學與修行之間取得平衡的日常節奏——由 SMAIT Abu Bakar Boarding School Kulon Progo 多媒體團隊製作，參加 2023 年庫倫普羅戈縣全國聖徒日短片競賽。",
-          credits: [
-            { label: "職務", value: "剪輯、攝影、調色" },
-            { label: "製作團隊", value: "SMAIT Abu Bakar 寄宿學校多媒體團隊" },
-            { label: "片長", value: "05 分 49 秒" },
-            { label: "活動", value: "2023 年庫倫普羅戈縣全國聖徒日短片競賽" },
-          ],
-        },
-      },
-    },
-
     contact: {
       heading: "一起創作吧。",
-      note: "歡迎洽詢平面設計委託、活動與人像攝影及影像製作合作。",
+      note: "歡迎洽詢平面設計委託與活動、人像攝影合作。",
     },
   },
 };
