@@ -17,9 +17,31 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="css/styles.css?v=20261219-14" />
+    <link rel="stylesheet" href="css/styles.css?v=20261220-15" />
   </head>
-  <body>
+  <body class="is-preloading">
+    <!-- Minimal Editorial Preloader -->
+    <div
+      class="site-preloader"
+      id="site-preloader"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading portfolio graphics"
+    >
+      <div class="preloader-inner">
+        <p class="preloader-brand">FAFA HUANG | 黃勇辰</p>
+        <div class="preloader-track" aria-hidden="true">
+          <div class="preloader-fill" id="preloader-fill"></div>
+        </div>
+        <div class="preloader-meta">
+          <span class="preloader-status" id="preloader-status">Loading visual archive</span>
+          <span class="preloader-percent" id="preloader-percent">00%</span>
+        </div>
+        <button type="button" class="preloader-skip" id="preloader-skip" hidden>
+          Enter anyway →
+        </button>
+      </div>
+    </div>
     <!-- Minimal Fixed Navigation -->
     <header class="site-header" id="site-header">
       <div class="container nav-inner">
@@ -403,8 +425,8 @@
       </div>
     </div>
 
-    <script src="js/data.js?v=20261219-14"></script>
-    <script src="js/app.js?v=20261219-14"></script>
+    <script src="js/data.js?v=20261220-15"></script>
+    <script src="js/app.js?v=20261220-15"></script>
 
     <!-- Fullscreen Lightbox for Banners & Flyers -->
     <div class="bf-lightbox" id="bf-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Artwork preview">

@@ -288,7 +288,7 @@
                   alt="${escapeHtml(project.alt)}"
                   width="${project.width}"
                   height="${project.height}"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
                 <div class="design-hover-bar" aria-hidden="true">
@@ -547,7 +547,7 @@
                     alt="${escapeHtml(card.frontAlt)}"
                     width="${card.width}"
                     height="${card.height}"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                   />
                 </div>
@@ -557,7 +557,7 @@
                     alt="${escapeHtml(card.backAlt)}"
                     width="${card.width}"
                     height="${card.height}"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                   />
                 </div>
@@ -754,7 +754,7 @@
                 alt="${escapeHtml(logo.bgAlt)}"
                 width="1344"
                 height="756"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </div>
@@ -779,7 +779,7 @@
                   alt="${escapeHtml(logo.alt)}"
                   width="${logo.width}"
                   height="${logo.height}"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
               </div>
@@ -923,7 +923,7 @@
                           alt="${escapeHtml(item.alt)}"
                           width="${item.width}"
                           height="${item.height}"
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                         />
                       </button>
@@ -1003,7 +1003,7 @@
                   alt="${escapeHtml(plate.alt)}"
                   width="${plate.width}"
                   height="${plate.height}"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
               </div>
@@ -1090,7 +1090,7 @@
                   alt="${escapeHtml(film.thumbnailAlt)}"
                   width="1344"
                   height="756"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
                 <span class="film-duration-badge">${escapeHtml(
@@ -1686,6 +1686,182 @@
      Bootstrap
      ------------------------------------------------------------------------ */
 
+
+  /* ------------------------------------------------------------------------
+     Editorial Asset Preloader (Downloads & decodes all graphics before scroll)
+     ------------------------------------------------------------------------ */
+
+  function collectPortfolioImageUrls() {
+    const urls = new Set();
+    const add = (src) => {
+      if (src && typeof src === "string") urls.add(src);
+    };
+
+    if (data.hero) add(data.hero.image);
+    if (data.graphicDesign && Array.isArray(data.graphicDesign.projects)) {
+      data.graphicDesign.projects.forEach((p) => add(p.image));
+    }
+    if (data.cocards && Array.isArray(data.cocards.projects)) {
+      data.cocards.projects.forEach((c) => {
+        add(c.frontImage);
+        add(c.backImage);
+      });
+    }
+    if (data.logos && Array.isArray(data.logos.projects)) {
+      data.logos.projects.forEach((l) => {
+        add(l.image);
+        add(l.bgImage);
+      });
+    }
+    if (data.bannersFlyers) {
+      (data.bannersFlyers.banners || []).forEach((b) => add(b.src));
+      (data.bannersFlyers.flyers || []).forEach((f) => add(f.src));
+    }
+    if (data.eventIdentity && Array.isArray(data.eventIdentity.plates)) {
+      data.eventIdentity.plates.forEach((p) => add(p.src));
+    }
+    if (data.photography && Array.isArray(data.photography.columns)) {
+      data.photography.columns.forEach((col) => {
+        col.forEach((photo) => add(photo.src));
+      });
+    }
+    return Array.from(urls);
+  }
+
+  function preloadSingleImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      img.onload = () => {
+        if (typeof img.decode === "function") {
+          img.decode().then(done, done);
+        } else {
+          done();
+        }
+      };
+      img.onerror = done;
+      img.src = src;
+      if (img.complete) {
+        if (typeof img.decode === "function") {
+          img.decode().then(done, done);
+        } else {
+          done();
+        }
+      }
+    });
+  }
+
+  function initPreloader() {
+    const overlay = $("#site-preloader");
+    if (!overlay) {
+      document.body.classList.remove("is-preloading");
+      return;
+    }
+
+    const fillEl = $("#preloader-fill");
+    const percentEl = $("#preloader-percent");
+    const statusEl = $("#preloader-status");
+    const skipBtn = $("#preloader-skip");
+
+    const urls = collectPortfolioImageUrls();
+    const total = urls.length;
+    let loaded = 0;
+    let finished = false;
+
+    const updateUI = () => {
+      const ratio = total > 0 ? Math.min(loaded / total, 1) : 1;
+      const pct = Math.round(ratio * 100);
+      if (fillEl) fillEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      if (percentEl) percentEl.textContent = `${String(pct).padStart(2, "0")}%`;
+      if (statusEl) {
+        statusEl.textContent =
+          loaded >= total
+            ? "Ready"
+            : `Loading graphics · ${loaded} / ${total}`;
+      }
+    };
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(skipTimer);
+      clearTimeout(safetyTimer);
+      loaded = total;
+      updateUI();
+
+      // Re-sync all scroll-driven stages now that image dimensions are decoded
+      syncCoverflowWithScroll();
+      syncCocardWithScroll();
+      syncLogoWithScroll();
+      syncLensCollageWithScroll();
+
+      window.requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.body.classList.remove("is-preloading");
+          overlay.classList.add("is-done");
+          setTimeout(() => {
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+          }, 700);
+        }, 180);
+      });
+    };
+
+    if (skipBtn) {
+      skipBtn.addEventListener("click", finish);
+    }
+
+    // Reveal subtle skip button if loading takes > 5s on a slow connection
+    const skipTimer = setTimeout(() => {
+      if (!finished && skipBtn) skipBtn.hidden = false;
+    }, 5000);
+
+    // Hard safety cap (25s) so visitors on spotty mobile networks are never stuck
+    const safetyTimer = setTimeout(finish, 25000);
+
+    if (total === 0) {
+      finish();
+      return;
+    }
+
+    updateUI();
+
+    // Concurrency pool (10 parallel downloads) for smooth, non-blocking preloading
+    const CONCURRENCY = 10;
+    let cursor = 0;
+
+    function worker() {
+      if (finished || cursor >= total) return Promise.resolve();
+      const src = urls[cursor++];
+      return preloadSingleImage(src).then(() => {
+        loaded += 1;
+        updateUI();
+        return worker();
+      });
+    }
+
+    const workers = Array.from(
+      { length: Math.min(CONCURRENCY, total) },
+      () => worker()
+    );
+
+    Promise.all(workers).then(() => {
+      if (document.fonts && document.fonts.ready) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise((r) => setTimeout(r, 1500)),
+        ]).then(finish);
+      } else {
+        finish();
+      }
+    });
+  }
+
   function init() {
     renderSiteMeta();
     renderHero();
@@ -1701,6 +1877,7 @@
     initMobileMenu();
     initRevealObserver();
     initInteractions();
+    initPreloader();
   }
 
   if (document.readyState === "loading") {
